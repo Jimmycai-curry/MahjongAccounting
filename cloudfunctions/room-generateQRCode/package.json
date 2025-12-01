@@ -1,0 +1,10 @@
+{
+  "name": "room-generateQRCode",
+  "version": "1.0.0",
+  "description": "生成房间小程序码",
+  "main": "index.js",
+  "dependencies": {
+    "wx-server-sdk": "~2.6.3"
+  }
+}
+

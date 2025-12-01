@@ -1,0 +1,57 @@
+<!-- 个人中心页面 -->
+<!-- 功能：显示用户信息、统计数据、快捷菜单 -->
+<view class="profile-container">
+  <!-- 用户信息卡片 -->
+  <view class="user-card">
+    <image 
+      class="avatar" 
+      src="{{userInfo.avatar || '/static/logo.png'}}" 
+      mode="aspectFill"
+    ></image>
+    <text class="nickname">{{userInfo.nickname || '麻将玩家'}}</text>
+    <text class="user-id">ID: {{userInfo.openid || '未登录'}}</text>
+  </view>
+
+  <!-- 统计数据 -->
+  <view class="stats-section">
+    <text class="section-title">我的战绩</text>
+    <view class="stats-grid">
+      <view class="stat-item">
+        <text class="stat-value">{{stats.totalGames || 0}}</text>
+        <text class="stat-label">总场次</text>
+      </view>
+      <view class="stat-item">
+        <text class="stat-value">{{stats.winRate || '0%'}}</text>
+        <text class="stat-label">胜率</text>
+      </view>
+      <view class="stat-item">
+        <text class="stat-value">{{stats.totalScore || 0}}</text>
+        <text class="stat-label">总得分</text>
+      </view>
+      <view class="stat-item">
+        <text class="stat-value">{{stats.maxWinScore || 0}}</text>
+        <text class="stat-label">最高分</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 菜单列表 -->
+  <view class="menu-section">
+    <view class="menu-item" bindtap="goToHistory" hover-class="menu-hover">
+      <text class="menu-label">历史记录</text>
+      <text class="menu-arrow">›</text>
+    </view>
+    <view class="menu-item" bindtap="showAbout" hover-class="menu-hover">
+      <text class="menu-label">关于我们</text>
+      <text class="menu-arrow">›</text>
+    </view>
+  </view>
+
+  <!-- 版本信息 -->
+  <view class="version-info">
+    <text class="version-text">麻将极速记分 v1.0.0</text>
+  </view>
+</view>
+
+
+

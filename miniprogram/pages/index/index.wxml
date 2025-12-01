@@ -1,0 +1,94 @@
+<!--
+  首页 - 麻将极速记分
+  功能：创建房间、加入房间、个人中心入口
+-->
+<view class="home-container">
+  <!-- Logo/Title Area -->
+  <view class="header">
+    <text class="logo-emoji">🀄</text>
+    <text class="title">麻将极速记分</text>
+    <text class="subtitle">赢家一触即发，算分永不出错</text>
+  </view>
+
+  <!-- Action Buttons -->
+  <view class="action-buttons">
+    <!-- 创建房间按钮 -->
+    <button 
+      class="btn-primary" 
+      bindtap="createRoom" 
+      hover-class="btn-hover"
+    >
+      创建房间
+    </button>
+
+    <!-- 加入房间：两个并列按钮 -->
+    <view class="join-buttons-row">
+      <button 
+        class="btn-join-left" 
+        bindtap="joinRoom" 
+        hover-class="btn-hover"
+      >
+        输入房间号
+      </button>
+      <button 
+        class="btn-join-right" 
+        bindtap="scanToJoinRoom" 
+        hover-class="btn-hover"
+      >
+        扫码进房
+      </button>
+    </view>
+
+    <!-- 个人中心按钮 -->
+    <button 
+      class="btn-tertiary" 
+      bindtap="goToProfile" 
+      hover-class="btn-hover"
+    >
+      个人中心
+    </button>
+  </view>
+
+  <!-- Join Room Modal -->
+  <view 
+    wx:if="{{showJoinModal}}" 
+    class="modal-overlay" 
+    bindtap="closeModal"
+  >
+    <view class="join-modal" catchtap="stopPropagation">
+      <!-- Modal Header -->
+      <view class="modal-header">
+        <text class="modal-title">加入房间</text>
+        <text 
+          class="close-btn" 
+          bindtap="closeModal"
+        >✕</text>
+      </view>
+      
+      <!-- Modal Body -->
+      <view class="modal-body">
+        <text class="input-label">请输入房间号</text>
+        <input 
+          class="room-code-input" 
+          value="{{roomCode}}" 
+          bindinput="onRoomCodeInput"
+          type="number" 
+          maxlength="6" 
+          placeholder="6位房间号"
+          placeholder-class="input-placeholder"
+        />
+      </view>
+      
+      <!-- Modal Footer -->
+      <view class="modal-footer">
+        <button 
+          class="btn-confirm" 
+          bindtap="confirmJoinRoom" 
+          hover-class="btn-hover"
+        >
+          确认加入
+        </button>
+      </view>
+    </view>
+  </view>
+</view>

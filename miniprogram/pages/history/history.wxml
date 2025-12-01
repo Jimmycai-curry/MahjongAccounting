@@ -1,0 +1,65 @@
+<!-- 历史记录列表页面 -->
+<!-- 功能：显示历史记录列表，支持下拉加载更多，点击查看详情 -->
+<view class="history-container">
+  <scroll-view class="history-scroll" scroll-y bindscrolltolower="loadMore">
+    <!-- 空状态 -->
+    <view wx:if="{{historyList.length === 0 && !loading}}" class="empty-state">
+      <text class="empty-icon">📋</text>
+      <text class="empty-text">暂无历史记录</text>
+    </view>
+
+    <!-- 历史记录列表 -->
+    <view wx:else class="history-list">
+      <view 
+        wx:for="{{historyList}}" 
+        wx:key="_id" 
+        class="history-item"
+        bindtap="goToDetail"
+        data-id="{{item._id}}"
+        hover-class="item-hover"
+      >
+        <!-- 头部：日期和时长 -->
+        <view class="item-header">
+          <text class="item-date">{{item.dateStr}}</text>
+          <text class="item-duration">{{item.durationStr}}</text>
+        </view>
+
+        <!-- 主体：玩家分数 -->
+        <view class="item-body">
+          <view 
+            wx:for="{{item.players}}" 
+            wx:for-item="player" 
+            wx:key="index" 
+            class="player-result"
+          >
+            <text class="player-name">{{player.nickname}}</text>
+            <text class="player-score {{player.score >= 0 ? 'positive' : 'negative'}}">
+              {{player.score > 0 ? '+' : ''}}{{player.score}}
+            </text>
+          </view>
+        </view>
+
+        <!-- 底部：房间号和局数 -->
+        <view class="item-footer">
+          <text class="room-code">房间号: {{item.roomCode}}</text>
+          <text class="rounds">{{item.roundsCount}}局</text>
+        </view>
+      </view>
+    </view>
+
+    <!-- 加载中 -->
+    <view wx:if="{{loading}}" class="loading">
+      <text class="loading-text">加载中...</text>
+    </view>
+
+    <!-- 没有更多了 -->
+    <view wx:if="{{!loading && noMore && historyList.length > 0}}" class="no-more">
+      <text class="no-more-text">没有更多了</text>
+    </view>
+  </scroll-view>
+</view>
+
+
+
+
+

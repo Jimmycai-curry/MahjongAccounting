@@ -1,0 +1,408 @@
+<!-- 游戏记分台页面 -->
+<!-- 功能：显示玩家信息、记录游戏日志、提交胡牌/杠牌、撤销操作、结束游戏 -->
+<view class="game-container">
+  <!-- 房间号显示区域 -->
+  <view class="room-code-bar">
+    <view class="room-code-content">
+      <text class="room-code-label">房间号：</text>
+      <text class="room-code-value">{{roomInfo.code}}</text>
+    </view>
+    <button class="btn-copy-code" bindtap="copyRoomCode" hover-class="btn-hover">
+      复制
+    </button>
+  </view>
+
+  <!-- 玩家卡片区域 (田字格布局) -->
+  <view class="scoreboard-header">
+    <view class="players-grid">
+      <!-- 现有玩家卡片 -->
+      <view 
+        wx:for="{{players}}" 
+        wx:key="id" 
+        class="player-card"
+        bindtap="onPlayerTap"
+        data-player="{{item}}"
+      >
+        <image class="player-avatar" src="{{item.avatar || '/static/logo.png'}}" mode="aspectFill"></image>
+        <text class="player-name">{{item.name}}</text>
+        <text class="player-score">{{item.score || 0}}</text>
+      </view>
+
+      <!-- 添加好友卡片（玩家数 < 4 时显示） -->
+      <view 
+        wx:if="{{players.length < 4}}" 
+        class="player-card add-friend-card" 
+        bindtap="shareRoom"
+        hover-class="add-friend-hover"
+      >
+        <view class="add-friend-icon">+</view>
+        <text class="add-friend-text">添加好友</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 游戏日志区域（可滚动） -->
+  <scroll-view class="game-log-scroll" scroll-y>
+    <view class="game-log">
+      <view class="log-header">
+        <text class="log-title">对局日志</text>
+      </view>
+
+      <!-- 空状态提示 -->
+      <view wx:if="{{gameLog.length === 0}}" class="empty-state">
+        <text class="empty-icon">ℹ️</text>
+        <text class="empty-text" wx:if="{{roomInfo.status === 'playing'}}">
+          点击下方按钮开始记分
+        </text>
+        <text class="empty-text" wx:else>
+          等待所有玩家就位... ({{players.length}}/4)
+        </text>
+      </view>
+
+      <!-- 日志列表 -->
+      <view wx:else class="log-list">
+        <view 
+          wx:for="{{reversedLog}}" 
+          wx:key="index" 
+          class="log-item"
+        >
+          <view class="log-content">
+            <view class="log-tag {{item.type === 'win' ? 'tag-win' : 'tag-gang'}}">
+              {{item.type === 'win' ? '胡' : '杠'}}
+            </view>
+            <text class="log-desc">{{item.description}}</text>
+            <text class="log-points {{item.myPoints > 0 ? 'points-positive' : 'points-negative'}}">
+              {{item.myPoints > 0 ? '+' : ''}}{{item.myPoints}}分
+            </text>
+          </view>
+          <!-- 撤销按钮 (只有本人的可撤销操作显示) -->
+          <button 
+            wx:if="{{item.canUndoByMe}}" 
+            class="btn-undo" 
+            bindtap="undoAction"
+            data-action-id="{{item.id}}"
+            data-action-type="{{item.type}}"
+            data-description="{{item.description}}"
+            hover-class="btn-hover"
+          >
+            撤销
+          </button>
+        </view>
+      </view>
+    </view>
+  </scroll-view>
+
+  <!-- 底部操作栏（4人且游戏开始时显示） -->
+  <view wx:if="{{canPlayGame}}" class="action-bar">
+    <button class="btn-win" bindtap="openWinPanel" hover-class="btn-hover">
+      我胡了
+    </button>
+    <button class="btn-gang" bindtap="openGangPanel" hover-class="btn-hover">
+      杠
+    </button>
+    <button class="btn-menu" bindtap="openMenuPanel" hover-class="btn-hover">
+      ⋯
+    </button>
+  </view>
+
+  <!-- 等待玩家提示（人数不足时显示） -->
+  <view wx:if="{{!canPlayGame}}" class="waiting-footer">
+    <view class="waiting-content">
+      <text class="waiting-icon">⏳</text>
+      <text class="waiting-text">等待玩家加入...</text>
+      <text class="waiting-count">{{players.length}}/4</text>
+    </view>
+    <button class="btn-menu-waiting" bindtap="openMenuPanel" hover-class="btn-hover">
+      菜单
+    </button>
+  </view>
+
+  <!-- 胡牌面板 Modal -->
+  <view wx:if="{{showWinPanel}}" class="modal-overlay" bindtap="closeAllPanels" catchtouchmove="preventMove">
+    <view class="bottom-sheet" catchtap="stopPropagation">
+      <!-- 面板标题 -->
+      <view class="panel-header">
+        <text class="panel-title">选择胡牌牌型</text>
+        <text class="close-btn" bindtap="closeAllPanels">✕</text>
+      </view>
+
+      <!-- 胡牌类型选择 -->
+      <view class="panel-section">
+        <view class="win-type-buttons">
+          <button 
+            class="win-type-btn {{winType === '自摸' ? 'active' : ''}}" 
+            bindtap="selectSelfWin"
+            hover-class="none"
+          >
+            自摸
+          </button>
+          <button 
+            class="win-type-btn {{winType === '接炮' ? 'active' : ''}}" 
+            bindtap="selectOtherWin"
+            hover-class="none"
+          >
+            接炮
+          </button>
+        </view>
+
+        <!-- 选择放炮玩家 (接炮时显示) -->
+        <view wx:if="{{winType === '接炮'}}" class="player-selection">
+          <text class="selection-label">选择放炮玩家：</text>
+          <view class="player-buttons">
+            <button 
+              wx:for="{{otherPlayers}}" 
+              wx:key="id" 
+              class="player-btn {{selectedLoser === item.id ? 'active' : ''}}"
+              bindtap="selectLoser"
+              data-id="{{item.id}}"
+              hover-class="none"
+            >
+              {{item.name}}
+            </button>
+          </view>
+        </view>
+      </view>
+
+      <!-- 中马数输入 -->
+      <view class="panel-section">
+        <view class="input-row">
+          <text class="input-label">中马数</text>
+          <input 
+            class="input-number" 
+            type="digit" 
+            value="{{horseCount}}" 
+            bindinput="onHorseCountInput"
+          />
+        </view>
+      </view>
+
+      <!-- 番型多选 -->
+      <view class="panel-section">
+        <text class="section-label">选择番型（可多选）</text>
+        <view class="hand-types-grid">
+          <view 
+            wx:for="{{handTypes}}" 
+            wx:key="name" 
+            class="hand-type-card {{item.selected ? 'selected' : ''}}"
+            bindtap="toggleHandType"
+            data-name="{{item.name}}"
+          >
+            <text class="hand-type-name">{{item.name}}</text>
+            <text class="hand-type-score">{{item.score}}番</text>
+          </view>
+        </view>
+      </view>
+
+      <!-- 底部确认区（选择了番型才显示） -->
+      <view wx:if="{{selectedHandTypes.length > 0}}" class="win-footer" catchtap="stopPropagation">
+        <view class="total-display">
+          <text class="total-value">{{totalScore}}</text>
+          <text class="total-label">总分</text>
+          <text class="selected-list">{{selectedHandTypeNames}}</text>
+        </view>
+        <view class="footer-action">
+          <button class="btn-confirm" bindtap="confirmWin" hover-class="btn-hover">
+            ✓ 确认胡牌
+          </button>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 杠牌面板 Modal -->
+  <view wx:if="{{showGangPanel}}" class="modal-overlay" bindtap="closeAllPanels" catchtouchmove="preventMove">
+    <view class="bottom-sheet gang-sheet" catchtap="stopPropagation">
+      <!-- 面板标题 -->
+      <view class="panel-header">
+        <text class="panel-title">选择杠牌类型</text>
+        <text class="close-btn" bindtap="closeAllPanels">✕</text>
+      </view>
+
+      <!-- 杠牌类型选择 -->
+      <view class="panel-section">
+        <view class="gang-type-buttons">
+          <!-- 明杠 -->
+          <button 
+            class="gang-type-btn {{gangType === '明杠' ? 'active' : ''}}"
+            bindtap="selectMingGang"
+            hover-class="none"
+          >
+            <text class="gang-type-name">明杠</text>
+            <text class="gang-type-desc">点杠者支付3倍底分</text>
+          </button>
+
+          <!-- 选择被杠玩家（明杠时显示） -->
+          <view wx:if="{{gangType === '明杠'}}" class="player-selection-inline">
+            <text class="selection-label">选择被杠玩家：</text>
+            <view class="player-buttons">
+              <button 
+                wx:for="{{otherPlayers}}" 
+                wx:key="id" 
+                class="player-btn {{gangTarget === item.id ? 'active' : ''}}"
+                bindtap="selectGangTarget"
+                data-id="{{item.id}}"
+                hover-class="none"
+              >
+                {{item.name}}
+              </button>
+            </view>
+          </view>
+
+          <!-- 补杠 -->
+          <button 
+            wx:if="{{gangType !== '明杠'}}"
+            class="gang-type-btn {{gangType === '补杠' ? 'active' : ''}}"
+            bindtap="selectBuGang"
+            hover-class="none"
+          >
+            <text class="gang-type-name">补杠</text>
+            <text class="gang-type-desc">三家各付1倍底分</text>
+          </button>
+
+          <!-- 暗杠 -->
+          <button 
+            wx:if="{{gangType !== '明杠'}}"
+            class="gang-type-btn {{gangType === '暗杠' ? 'active' : ''}}"
+            bindtap="selectAnGang"
+            hover-class="none"
+          >
+            <text class="gang-type-name">暗杠</text>
+            <text class="gang-type-desc">三家各付2倍底分</text>
+          </button>
+        </view>
+      </view>
+
+      <!-- 底部确认区 -->
+      <view wx:if="{{gangType && (gangType !== '明杠' || gangTarget)}}" class="gang-footer" catchtap="stopPropagation">
+        <view class="footer-action">
+          <button class="btn-confirm" bindtap="confirmGang" hover-class="btn-hover">
+            ✓ 确认杠牌
+          </button>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 菜单面板 Modal -->
+  <view wx:if="{{showMenuPanel}}" class="modal-overlay" bindtap="closeAllPanels" catchtouchmove="preventMove">
+    <view class="bottom-sheet menu-sheet" catchtap="stopPropagation">
+      <view class="panel-header">
+        <text class="panel-title">菜单</text>
+        <text class="close-btn" bindtap="closeAllPanels">✕</text>
+      </view>
+
+      <view class="panel-section">
+        <button class="btn-end-game" bindtap="endGame" hover-class="btn-hover">
+          结束牌局
+        </button>
+      </view>
+    </view>
+  </view>
+
+  <!-- 编辑玩家信息面板 Modal -->
+  <view wx:if="{{showEditPanel}}" class="modal-overlay" bindtap="closeEditPanel" catchtouchmove="preventMove">
+    <view class="bottom-sheet edit-sheet" catchtap="stopPropagation">
+      <!-- 面板标题 -->
+      <view class="panel-header">
+        <text class="panel-title">编辑个人信息</text>
+        <text class="close-btn" bindtap="closeEditPanel">✕</text>
+      </view>
+
+      <!-- 头像选择区 -->
+      <view class="panel-section">
+        <view class="edit-avatar-section">
+          <text class="section-label">头像</text>
+          <!-- 点击头像直接选择 -->
+          <button 
+            class="avatar-button" 
+            open-type="chooseAvatar" 
+            bindchooseavatar="onChooseWechatAvatar"
+          >
+            <image class="edit-avatar-preview" src="{{editAvatar || '/static/logo.png'}}" mode="aspectFill"></image>
+            <text class="avatar-tip">点击更换头像</text>
+          </button>
+        </view>
+      </view>
+
+      <!-- 昵称输入区 -->
+      <view class="panel-section">
+        <view class="edit-nickname-section">
+          <text class="section-label">昵称</text>
+          
+          <!-- 昵称输入框 - type="nickname" 会在键盘上方自动显示"用微信昵称XXX" -->
+          <input 
+            class="nickname-input" 
+            type="nickname"
+            value="{{editNickname}}" 
+            bindinput="onNicknameInput"
+            placeholder="请输入昵称"
+            maxlength="10"
+          />
+        </view>
+      </view>
+
+      <!-- 底部按钮区 -->
+      <view class="panel-section">
+        <view class="edit-footer">
+          <button class="btn-cancel" bindtap="closeEditPanel" hover-class="btn-hover">
+            取消
+          </button>
+          <button class="btn-save" bindtap="savePlayerInfo" hover-class="btn-hover">
+            保存
+          </button>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 分享房间悬浮窗 Modal -->
+  <view wx:if="{{showShareModal}}" class="modal-overlay" bindtap="closeShareModal" catchtouchmove="preventMove">
+    <view class="share-modal" catchtap="stopPropagation">
+      <!-- 关闭按钮 -->
+      <view class="share-close-btn" bindtap="closeShareModal">✕</view>
+      
+      <!-- 标题 -->
+      <view class="share-header">
+        <text class="share-title">微信扫描二维码加入</text>
+      </view>
+      
+      <!-- 房号显示 -->
+      <view class="share-room-code">
+        <text class="share-room-label">房号：</text>
+        <text class="share-room-value">{{roomInfo.code}}</text>
+      </view>
+      
+      <!-- 小程序码图片 -->
+      <view class="share-qrcode-container">
+        <!-- 真机环境下显示小程序码 -->
+        <image 
+          wx:if="{{qrCodeImage}}" 
+          class="share-qrcode-image" 
+          src="{{qrCodeImage}}" 
+          mode="aspectFit"
+          show-menu-by-longpress
+        ></image>
+        <!-- 生成失败时显示提示（仅在模拟器环境下会出现） -->
+        <view wx:else class="share-qrcode-placeholder">
+          <text class="placeholder-icon">📱</text>
+          <text class="placeholder-text">小程序码生成中...</text>
+          <text class="placeholder-hint">（模拟器中无法生成，请使用真机预览）</text>
+        </view>
+      </view>
+      
+      <!-- 提示文字 -->
+      <view class="share-tip">
+        <text>也可以通过"转发"让好友加入</text>
+      </view>
+      
+      <!-- 转发按钮 - 使用 open-type="share" 直接触发微信分享 -->
+      <button class="btn-share-forward" open-type="share" hover-class="btn-hover">
+        转发给好友
+      </button>
+    </view>
+  </view>
+</view>
+
+
+
+

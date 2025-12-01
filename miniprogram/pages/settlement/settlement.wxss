@@ -1,0 +1,144 @@
+/* 结算页面样式 */
+
+.settlement-container {
+  min-height: 100vh;
+  background: linear-gradient(to bottom, #F5F5DC, #ffffff);
+  padding: 60rpx 40rpx;
+}
+
+/* ========== 标题区域 ========== */
+.header {
+  text-align: center;
+  padding: 60rpx 0;
+}
+
+.title {
+  font-size: 60rpx;
+  font-weight: bold;
+  color: #5D4037;
+  display: block;
+  margin-bottom: 20rpx;
+}
+
+.subtitle {
+  font-size: 28rpx;
+  color: #999999;
+  display: block;
+}
+
+/* ========== 排名列表 ========== */
+.rankings {
+  margin-bottom: 60rpx;
+}
+
+.ranking-item {
+  display: flex;
+  align-items: center;
+  padding: 30rpx;
+  background-color: #ffffff;
+  border-radius: 20rpx;
+  box-shadow: 0 4rpx 12rpx rgba(0, 0, 0, 0.04);
+  margin-bottom: 20rpx;
+}
+
+/* 赢家高光 */
+.ranking-item.winner {
+  background: linear-gradient(135deg, #fff9e6 0%, #fff5cc 100%);
+  border: 4rpx solid #FFC107;
+}
+
+/* 排名徽章 */
+.rank-badge {
+  width: 80rpx;
+  text-align: center;
+  margin-right: 20rpx;
+}
+
+.crown {
+  font-size: 60rpx;
+  line-height: 1;
+}
+
+.rank-number {
+  font-size: 48rpx;
+  font-weight: bold;
+  color: #999999;
+}
+
+/* 玩家头像 */
+.player-avatar {
+  width: 100rpx;
+  height: 100rpx;
+  border-radius: 50%;
+  margin-right: 20rpx;
+  background-color: #e0e0e0;
+}
+
+/* 玩家信息 */
+.player-info {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 10rpx;
+}
+
+.player-name {
+  font-size: 32rpx;
+  color: #333333;
+  font-weight: 500;
+}
+
+.winner-label {
+  font-size: 24rpx;
+  color: #FFC107;
+  font-weight: 600;
+}
+
+/* 玩家分数 */
+.player-score {
+  font-size: 48rpx;
+  font-weight: bold;
+}
+
+.player-score.positive {
+  color: #4caf50;
+}
+
+.player-score.negative {
+  color: #f44336;
+}
+
+/* ========== 操作按钮 ========== */
+.actions {
+  display: flex;
+  flex-direction: column;
+  gap: 20rpx;
+}
+
+.actions button {
+  width: 100%;
+  height: 100rpx;
+  font-size: 36rpx;
+  font-weight: bold;
+  border-radius: 30rpx;
+  border: none;
+}
+
+.btn-primary {
+  background-color: #FFC107;
+  color: #5D4037;
+}
+
+.btn-secondary {
+  background-color: #f0f0f0;
+  color: #666666;
+}
+
+.btn-hover {
+  opacity: 0.8;
+}
+
+
+
+
+

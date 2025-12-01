@@ -1,0 +1,72 @@
+<!-- 历史记录详情页面 -->
+<!-- 功能：显示单条历史记录的详细信息，包括最终得分和对局记录 -->
+<view class="detail-container">
+  <!-- 基本信息 -->
+  <view class="header-info">
+    <view class="info-row">
+      <text class="info-label">房间号</text>
+      <text class="info-value">{{historyData.roomCode}}</text>
+    </view>
+    <view class="info-row">
+      <text class="info-label">开始时间</text>
+      <text class="info-value">{{dateStr}}</text>
+    </view>
+    <view class="info-row">
+      <text class="info-label">游戏时长</text>
+      <text class="info-value">{{durationStr}}</text>
+    </view>
+  </view>
+
+  <!-- 最终得分 -->
+  <view class="section">
+    <view class="section-title">最终得分</view>
+    <view class="players-grid">
+      <view 
+        wx:for="{{sortedPlayers}}" 
+        wx:key="index" 
+        class="player-result"
+      >
+        <view class="player-rank">
+          <text wx:if="{{index === 0}}" class="crown">👑</text>
+          <text wx:else class="rank-num">#{{index + 1}}</text>
+        </view>
+        <text class="player-name">{{item.nickname}}</text>
+        <text class="player-score {{item.score >= 0 ? 'positive' : 'negative'}}">
+          {{item.score > 0 ? '+' : ''}}{{item.score}}
+        </text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 对局记录 -->
+  <view class="section">
+    <view class="section-title">对局记录</view>
+    <view wx:if="{{gameLog.length > 0}}" class="log-list">
+      <view 
+        wx:for="{{gameLog}}" 
+        wx:key="index" 
+        class="log-item"
+      >
+        <view class="log-header">
+          <text class="log-index">第{{index + 1}}局</text>
+          <text class="log-time">{{item.timeStr}}</text>
+        </view>
+        <view class="log-content">
+          <view class="log-tag {{item.type === 'win' ? 'tag-win' : 'tag-gang'}}">
+            {{item.type === 'win' ? '胡' : '杠'}}
+          </view>
+          <text class="log-desc">{{item.description}}</text>
+          <text class="log-points">+{{item.points}}分</text>
+        </view>
+      </view>
+    </view>
+    <view wx:else class="empty-log">
+      <text class="empty-text">暂无记录</text>
+    </view>
+  </view>
+</view>
+
+
+
+
+

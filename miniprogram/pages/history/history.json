@@ -1,0 +1,11 @@
+{
+  "navigationBarTitleText": "历史记录",
+  "navigationBarBackgroundColor": "#F5F5DC",
+  "navigationBarTextStyle": "black",
+  "backgroundColor": "#f8f8f8",
+  "enablePullDownRefresh": true,
+  "backgroundTextStyle": "dark"
+}
+
+
+

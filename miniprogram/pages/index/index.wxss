@@ -1,0 +1,208 @@
+/* 首页样式 */
+
+.home-container {
+  min-height: 100vh;
+  background: linear-gradient(to bottom, var(--mahjong-light), #ffffff);
+  display: flex;
+  flex-direction: column;
+  padding: 80rpx 60rpx 60rpx;
+}
+
+/* ==================== Header区域 ==================== */
+.header {
+  text-align: center;
+  margin-bottom: 120rpx;
+}
+
+.logo-emoji {
+  font-size: 140rpx;
+  display: block;
+  margin-bottom: 30rpx;
+}
+
+.title {
+  font-size: 60rpx;
+  font-weight: bold;
+  color: var(--mahjong-brown);
+  display: block;
+  margin-bottom: 20rpx;
+}
+
+.subtitle {
+  font-size: 28rpx;
+  color: var(--color-text-tertiary);
+  display: block;
+}
+
+/* ==================== 操作按钮区域 ==================== */
+.action-buttons {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 24rpx;
+}
+
+/* 主要按钮（创建房间） */
+.btn-primary {
+  width: 100%;
+  height: 100rpx;
+  background-color: var(--mahjong-gold);
+  color: var(--mahjong-brown);
+  font-size: 36rpx;
+  font-weight: bold;
+  border-radius: 30rpx;
+  box-shadow: var(--shadow-md);
+  border: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* 并列按钮容器 */
+.join-buttons-row {
+  display: flex;
+  gap: 16rpx;
+}
+
+/* 左侧按钮（输入房间号） */
+.btn-join-left {
+  flex: 1;
+  height: 100rpx;
+  background-color: transparent;
+  color: var(--mahjong-brown);
+  font-size: 32rpx;
+  font-weight: bold;
+  border-radius: 30rpx;
+  border: 4rpx solid var(--mahjong-brown);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* 右侧按钮（扫码进房） */
+.btn-join-right {
+  flex: 1;
+  height: 100rpx;
+  background-color: var(--mahjong-gold);
+  color: var(--mahjong-brown);
+  font-size: 32rpx;
+  font-weight: bold;
+  border-radius: 30rpx;
+  border: none;
+  box-shadow: var(--shadow-sm);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* 次要按钮（个人中心） */
+.btn-tertiary {
+  width: 100%;
+  height: 90rpx;
+  background-color: rgba(255, 255, 255, 0.6);
+  color: var(--mahjong-brown);
+  font-size: 32rpx;
+  font-weight: 600;
+  border-radius: 30rpx;
+  border: 2rpx solid rgba(93, 64, 55, 0.3);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* 按钮按下效果 */
+.btn-hover {
+  opacity: 0.8;
+  transform: scale(0.98);
+}
+
+/* ==================== 加入房间弹窗 ==================== */
+.modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: rgba(0, 0, 0, 0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 999;
+  animation: fadeIn 0.3s ease-in-out;
+}
+
+.join-modal {
+  width: 600rpx;
+  background-color: #ffffff;
+  border-radius: 30rpx;
+  overflow: hidden;
+  animation: slideUp 0.3s ease-in-out;
+}
+
+.modal-header {
+  padding: 40rpx;
+  border-bottom: 2rpx solid #f0f0f0;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.modal-title {
+  font-size: 36rpx;
+  font-weight: bold;
+  color: var(--mahjong-brown);
+}
+
+.close-btn {
+  font-size: 48rpx;
+  color: var(--color-text-tertiary);
+  line-height: 1;
+}
+
+.modal-body {
+  padding: 50rpx 40rpx;
+}
+
+.input-label {
+  font-size: 28rpx;
+  color: var(--color-text-secondary);
+  display: block;
+  margin-bottom: 20rpx;
+}
+
+.room-code-input {
+  width: 100%;
+  height: 90rpx;
+  padding: 0 30rpx;
+  border: 4rpx solid var(--color-border);
+  border-radius: 20rpx;
+  font-size: 40rpx;
+  text-align: center;
+  font-weight: bold;
+  letter-spacing: 8rpx;
+  color: var(--mahjong-brown);
+  box-sizing: border-box;
+}
+
+.input-placeholder {
+  color: var(--color-text-tertiary);
+  letter-spacing: 0;
+}
+
+.modal-footer {
+  padding: 0 40rpx 40rpx;
+}
+
+.btn-confirm {
+  width: 100%;
+  height: 100rpx;
+  background-color: var(--mahjong-gold);
+  color: var(--mahjong-brown);
+  font-size: 36rpx;
+  font-weight: bold;
+  border-radius: 20rpx;
+  border: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}

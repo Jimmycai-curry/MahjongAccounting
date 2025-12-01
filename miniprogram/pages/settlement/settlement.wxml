@@ -1,0 +1,57 @@
+<!-- 结算页面 -->
+<!-- 功能：显示最终排名和分数，提供再开一局或返回首页选项 -->
+<view class="settlement-container">
+  <!-- 标题区域 -->
+  <view class="header">
+    <text class="title">本局战报</text>
+    <text class="subtitle">游戏已结束</text>
+  </view>
+
+  <!-- 排名列表 -->
+  <view class="rankings">
+    <view 
+      wx:for="{{sortedPlayers}}" 
+      wx:key="index" 
+      class="ranking-item {{index === 0 ? 'winner' : ''}}"
+    >
+      <!-- 排名徽章 -->
+      <view class="rank-badge">
+        <text wx:if="{{index === 0}}" class="crown">👑</text>
+        <text wx:else class="rank-number">{{index + 1}}</text>
+      </view>
+
+      <!-- 玩家头像 -->
+      <image 
+        class="player-avatar" 
+        src="{{item.avatar || '/static/logo.png'}}" 
+        mode="aspectFill"
+      ></image>
+
+      <!-- 玩家信息 -->
+      <view class="player-info">
+        <text class="player-name">{{item.nickname || '玩家' + (index + 1)}}</text>
+        <text wx:if="{{index === 0}}" class="winner-label">大赢家</text>
+      </view>
+
+      <!-- 玩家分数 -->
+      <text class="player-score {{item.score >= 0 ? 'positive' : 'negative'}}">
+        {{item.score > 0 ? '+' : ''}}{{item.score}}
+      </text>
+    </view>
+  </view>
+
+  <!-- 操作按钮区域 -->
+  <view class="actions">
+    <button class="btn-primary" bindtap="playAgain" hover-class="btn-hover">
+      再开一局
+    </button>
+    <button class="btn-secondary" bindtap="backToHome" hover-class="btn-hover">
+      返回首页
+    </button>
+  </view>
+</view>
+
+
+
+
+

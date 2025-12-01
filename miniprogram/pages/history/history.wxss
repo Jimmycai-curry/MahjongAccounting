@@ -1,0 +1,132 @@
+/* 历史记录列表页面样式 */
+
+.history-container {
+  min-height: 100vh;
+  background-color: #f8f8f8;
+}
+
+.history-scroll {
+  height: 100vh;
+}
+
+/* ========== 空状态 ========== */
+.empty-state {
+  text-align: center;
+  padding: 200rpx 0;
+}
+
+.empty-icon {
+  font-size: 120rpx;
+  display: block;
+  margin-bottom: 30rpx;
+}
+
+.empty-text {
+  font-size: 28rpx;
+  color: #cccccc;
+}
+
+/* ========== 历史记录列表 ========== */
+.history-list {
+  padding: 30rpx 40rpx;
+}
+
+.history-item {
+  background-color: #ffffff;
+  border-radius: 16rpx;
+  padding: 30rpx;
+  margin-bottom: 20rpx;
+  box-shadow: 0 2rpx 8rpx rgba(0, 0, 0, 0.04);
+}
+
+.item-hover {
+  opacity: 0.8;
+}
+
+/* 头部 */
+.item-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20rpx;
+  padding-bottom: 15rpx;
+  border-bottom: 2rpx solid #f0f0f0;
+}
+
+.item-date {
+  font-size: 26rpx;
+  color: #666666;
+}
+
+.item-duration {
+  font-size: 24rpx;
+  color: #999999;
+}
+
+/* 主体 */
+.item-body {
+  margin-bottom: 20rpx;
+}
+
+.player-result {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12rpx 0;
+}
+
+.player-name {
+  font-size: 28rpx;
+  color: #333333;
+}
+
+.player-score {
+  font-size: 32rpx;
+  font-weight: bold;
+}
+
+.player-score.positive {
+  color: #4caf50;
+}
+
+.player-score.negative {
+  color: #f44336;
+}
+
+/* 底部 */
+.item-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-top: 15rpx;
+  border-top: 2rpx solid #f0f0f0;
+}
+
+.room-code {
+  font-size: 24rpx;
+  color: #999999;
+}
+
+.rounds {
+  font-size: 24rpx;
+  color: #FFC107;
+  font-weight: 600;
+}
+
+/* ========== 加载状态 ========== */
+.loading,
+.no-more {
+  text-align: center;
+  padding: 40rpx 0;
+}
+
+.loading-text,
+.no-more-text {
+  font-size: 24rpx;
+  color: #cccccc;
+}
+
+
+
+
+

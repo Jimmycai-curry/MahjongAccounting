@@ -1,0 +1,877 @@
+/* 游戏记分台页面样式 */
+
+.game-container {
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background-color: #f8f8f8;
+}
+
+/* ========== 房间号区域 ========== */
+.room-code-bar {
+  background-color: #FFC107;
+  padding: 20rpx 40rpx;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  box-shadow: 0 4rpx 12rpx rgba(0, 0, 0, 0.1);
+}
+
+.room-code-content {
+  display: flex;
+  align-items: center;
+}
+
+.room-code-label {
+  font-size: 28rpx;
+  color: #5D4037;
+  font-weight: 500;
+}
+
+.room-code-value {
+  font-size: 32rpx;
+  color: #5D4037;
+  font-weight: bold;
+  margin-left: 10rpx;
+}
+
+.btn-copy-code {
+  padding: 10rpx 30rpx;
+  background-color: #5D4037;
+  color: #FFC107;
+  font-size: 26rpx;
+  border-radius: 30rpx;
+  border: none;
+}
+
+/* ========== 玩家卡片区域 ========== */
+.scoreboard-header {
+  background-color: #ffffff;
+  box-shadow: 0 4rpx 12rpx rgba(0, 0, 0, 0.06);
+}
+
+.players-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 20rpx;
+  padding: 30rpx;
+}
+
+.player-card {
+  text-align: center;
+  background-color: #f8f8f8;
+  padding: 20rpx;
+  border-radius: 16rpx;
+}
+
+.player-avatar {
+  width: 80rpx;
+  height: 80rpx;
+  border-radius: 50%;
+  display: block;
+  margin: 0 auto 10rpx;
+  background-color: #e0e0e0;
+}
+
+.player-name {
+  font-size: 22rpx;
+  color: #666666;
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.player-score {
+  font-size: 32rpx;
+  font-weight: bold;
+  color: #333333;
+  display: block;
+  margin-top: 10rpx;
+}
+
+/* 添加好友卡片 */
+.add-friend-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  border: 2rpx dashed #cccccc;
+  background-color: transparent;
+}
+
+.add-friend-icon {
+  width: 80rpx;
+  height: 80rpx;
+  line-height: 80rpx;
+  font-size: 60rpx;
+  color: #cccccc;
+  text-align: center;
+}
+
+.add-friend-text {
+  font-size: 22rpx;
+  color: #999999;
+  margin-top: 10rpx;
+}
+
+.add-friend-hover {
+  opacity: 0.7;
+}
+
+/* ========== 游戏日志区域 ========== */
+.game-log-scroll {
+  flex: 1;
+  overflow-y: auto;
+}
+
+.game-log {
+  padding: 30rpx 40rpx 200rpx;
+}
+
+.log-header {
+  margin-bottom: 20rpx;
+}
+
+.log-title {
+  font-size: 26rpx;
+  color: #999999;
+  font-weight: 600;
+}
+
+/* 空状态 */
+.empty-state {
+  text-align: center;
+  padding: 120rpx 0;
+}
+
+.empty-icon {
+  font-size: 80rpx;
+  display: block;
+  margin-bottom: 20rpx;
+}
+
+.empty-text {
+  font-size: 28rpx;
+  color: #cccccc;
+}
+
+/* 日志列表 */
+.log-list {
+  display: flex;
+  flex-direction: column;
+  gap: 20rpx;
+}
+
+.log-item {
+  background-color: #ffffff;
+  padding: 30rpx;
+  border-radius: 16rpx;
+  box-shadow: 0 2rpx 8rpx rgba(0, 0, 0, 0.04);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.log-content {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 15rpx;
+}
+
+.log-tag {
+  display: inline-block;
+  padding: 6rpx 16rpx;
+  border-radius: 8rpx;
+  font-size: 24rpx;
+  font-weight: 600;
+}
+
+.tag-win {
+  background-color: #FFC107;
+  color: #5D4037;
+}
+
+.tag-gang {
+  background-color: #5D4037;
+  color: #ffffff;
+}
+
+.log-desc {
+  flex: 1;
+  font-size: 28rpx;
+  color: #333333;
+}
+
+.log-points {
+  font-size: 28rpx;
+  font-weight: 600;
+  margin-right: 20rpx;
+}
+
+/* 正分：绿色 */
+.points-positive {
+  color: #4caf50;
+}
+
+/* 负分：红色 */
+.points-negative {
+  color: #f44336;
+}
+
+.btn-undo {
+  padding: 12rpx 24rpx;
+  background-color: #f44336;
+  color: #ffffff;
+  font-size: 24rpx;
+  border-radius: 30rpx;
+  border: none;
+}
+
+/* ========== 底部操作栏 ========== */
+.action-bar {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  padding: 30rpx 40rpx;
+  background-color: #ffffff;
+  border-top: 2rpx solid #f0f0f0;
+  box-shadow: 0 -8rpx 40rpx rgba(0, 0, 0, 0.08);
+  display: flex;
+  gap: 20rpx;
+  z-index: 100;
+}
+
+.action-bar button {
+  flex: 1;
+  height: 90rpx;
+  font-size: 32rpx;
+  font-weight: bold;
+  border-radius: 30rpx;
+  border: none;
+}
+
+.btn-win {
+  background-color: #FFC107;
+  color: #5D4037;
+}
+
+.btn-gang {
+  background-color: #5D4037;
+  color: #FFC107;
+}
+
+.btn-menu {
+  flex: 0 0 90rpx;
+  background-color: #f0f0f0;
+  color: #666666;
+  font-size: 40rpx;
+  line-height: 90rpx;
+  padding: 0;
+}
+
+.btn-hover {
+  opacity: 0.8;
+}
+
+/* ========== 等待玩家提示 ========== */
+.waiting-footer {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  padding: 30rpx 40rpx;
+  background-color: #ffffff;
+  border-top: 2rpx solid #f0f0f0;
+  box-shadow: 0 -8rpx 40rpx rgba(0, 0, 0, 0.08);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  z-index: 100;
+}
+
+.waiting-content {
+  display: flex;
+  align-items: center;
+  gap: 15rpx;
+}
+
+.waiting-icon {
+  font-size: 40rpx;
+}
+
+.waiting-text {
+  font-size: 28rpx;
+  color: #666666;
+}
+
+.waiting-count {
+  font-size: 28rpx;
+  color: #FFC107;
+  font-weight: bold;
+}
+
+.btn-menu-waiting {
+  padding: 15rpx 40rpx;
+  background-color: #f0f0f0;
+  color: #666666;
+  font-size: 28rpx;
+  border-radius: 30rpx;
+  border: none;
+}
+
+/* ========== Modal 遮罩层 ========== */
+.modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: rgba(0, 0, 0, 0.5);
+  z-index: 999;
+  display: flex;
+  align-items: flex-end;
+}
+
+/* ========== 底部弹出面板 ========== */
+.bottom-sheet {
+  width: 100%;
+  max-height: 80vh;
+  background-color: #ffffff;
+  border-radius: 30rpx 30rpx 0 0;
+  overflow-y: auto;
+}
+
+.panel-header {
+  padding: 30rpx 40rpx;
+  border-bottom: 2rpx solid #f0f0f0;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  position: sticky;
+  top: 0;
+  background-color: #ffffff;
+  z-index: 10;
+}
+
+.panel-title {
+  font-size: 32rpx;
+  font-weight: bold;
+  color: #333333;
+}
+
+.close-btn {
+  font-size: 40rpx;
+  color: #999999;
+  padding: 0 10rpx;
+}
+
+.panel-section {
+  padding: 30rpx 40rpx;
+  border-bottom: 2rpx solid #f8f8f8;
+}
+
+/* ========== 胡牌/杠牌类型按钮 ========== */
+.win-type-buttons,
+.gang-type-buttons {
+  display: flex;
+  flex-direction: column;
+  gap: 20rpx;
+}
+
+.win-type-btn,
+.gang-type-btn {
+  width: 100%;
+  padding: 30rpx;
+  background-color: #f8f8f8;
+  color: #333333;
+  font-size: 32rpx;
+  border-radius: 16rpx;
+  border: 2rpx solid transparent;
+  text-align: center;
+}
+
+.win-type-btn.active,
+.gang-type-btn.active {
+  background-color: #FFF8E1;
+  border-color: #FFC107;
+  color: #5D4037;
+  font-weight: bold;
+}
+
+.gang-type-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10rpx;
+}
+
+.gang-type-name {
+  font-size: 32rpx;
+  font-weight: bold;
+}
+
+.gang-type-desc {
+  font-size: 24rpx;
+  color: #999999;
+}
+
+/* ========== 玩家选择 ========== */
+.player-selection,
+.player-selection-inline {
+  margin-top: 20rpx;
+}
+
+.selection-label {
+  font-size: 26rpx;
+  color: #666666;
+  display: block;
+  margin-bottom: 15rpx;
+}
+
+.player-buttons {
+  display: flex;
+  gap: 15rpx;
+  flex-wrap: wrap;
+}
+
+.player-btn {
+  flex: 1;
+  min-width: 150rpx;
+  padding: 20rpx;
+  background-color: #f8f8f8;
+  color: #333333;
+  font-size: 28rpx;
+  border-radius: 12rpx;
+  border: 2rpx solid transparent;
+}
+
+.player-btn.active {
+  background-color: #FFF8E1;
+  border-color: #FFC107;
+  color: #5D4037;
+  font-weight: bold;
+}
+
+/* ========== 中马数输入 ========== */
+.input-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.input-label {
+  font-size: 30rpx;
+  color: #333333;
+  font-weight: 500;
+}
+
+.input-number {
+  width: 160rpx;
+  height: 70rpx;
+  padding: 0 20rpx;
+  border: 2rpx solid #e0e0e0;
+  border-radius: 12rpx;
+  text-align: center;
+  font-size: 32rpx;
+}
+
+/* ========== 番型网格 ========== */
+.section-label {
+  font-size: 26rpx;
+  color: #666666;
+  display: block;
+  margin-bottom: 20rpx;
+}
+
+.hand-types-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 15rpx;
+}
+
+.hand-type-card {
+  padding: 20rpx 15rpx;
+  background-color: #f8f8f8;
+  border-radius: 12rpx;
+  text-align: center;
+  border: 2rpx solid transparent;
+}
+
+.hand-type-card.selected {
+  background-color: #FFF8E1;
+  border-color: #FFC107;
+}
+
+.hand-type-name {
+  font-size: 26rpx;
+  color: #333333;
+  display: block;
+  font-weight: 500;
+}
+
+.hand-type-score {
+  font-size: 22rpx;
+  color: #999999;
+  display: block;
+  margin-top: 5rpx;
+}
+
+.hand-type-card.selected .hand-type-name {
+  color: #5D4037;
+  font-weight: bold;
+}
+
+.hand-type-card.selected .hand-type-score {
+  color: #FFC107;
+  font-weight: 600;
+}
+
+/* ========== 胡牌底部确认区 ========== */
+.win-footer,
+.gang-footer {
+  position: sticky;
+  bottom: 0;
+  background-color: #ffffff;
+  border-top: 2rpx solid #f0f0f0;
+  padding: 30rpx 40rpx;
+  z-index: 11;
+}
+
+.total-display {
+  text-align: center;
+  margin-bottom: 20rpx;
+}
+
+.total-value {
+  font-size: 60rpx;
+  font-weight: bold;
+  color: #FFC107;
+  display: block;
+}
+
+.total-label {
+  font-size: 24rpx;
+  color: #999999;
+  display: block;
+  margin-top: 5rpx;
+}
+
+.selected-list {
+  font-size: 22rpx;
+  color: #666666;
+  display: block;
+  margin-top: 10rpx;
+}
+
+.footer-action {
+  width: 100%;
+}
+
+.btn-confirm {
+  width: 100%;
+  height: 100rpx;
+  background-color: #FFC107;
+  color: #5D4037;
+  font-size: 36rpx;
+  font-weight: bold;
+  border-radius: 30rpx;
+  border: none;
+}
+
+/* ========== 菜单面板 ========== */
+.menu-sheet .panel-section {
+  border: none;
+}
+
+.btn-end-game {
+  width: 100%;
+  padding: 30rpx;
+  background-color: #f44336;
+  color: #ffffff;
+  font-size: 32rpx;
+  font-weight: bold;
+  border-radius: 16rpx;
+  border: none;
+}
+
+/* ========== 编辑玩家信息面板 ========== */
+.edit-sheet .panel-section {
+  padding: 30rpx;
+  border-bottom: 1rpx solid #f0f0f0;
+}
+
+.edit-sheet .panel-section:last-child {
+  border-bottom: none;
+}
+
+/* 头像选择区 */
+.edit-avatar-section {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.section-label {
+  font-size: 28rpx;
+  color: #333333;
+  font-weight: 500;
+  margin-bottom: 20rpx;
+  align-self: flex-start;
+}
+
+/* 头像按钮 - 使用 button 包裹以支持 open-type */
+.avatar-button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  background-color: transparent;
+  border: none;
+  padding: 0;
+  margin: 0;
+}
+
+.avatar-button::after {
+  border: none;
+}
+
+.edit-avatar-preview {
+  width: 160rpx;
+  height: 160rpx;
+  border-radius: 50%;
+  background-color: #e0e0e0;
+  border: 4rpx solid #FFC107;
+  margin-bottom: 15rpx;
+}
+
+.avatar-tip {
+  font-size: 24rpx;
+  color: #999999;
+}
+
+/* 昵称输入区 */
+.edit-nickname-section {
+  display: flex;
+  flex-direction: column;
+  gap: 15rpx;
+}
+
+.nickname-input {
+  width: 100%;
+  height: 88rpx;
+  padding: 25rpx 30rpx;
+  background-color: #f8f8f8;
+  border-radius: 12rpx;
+  font-size: 32rpx;
+  color: #333333;
+  border: 2rpx solid #e0e0e0;
+  box-sizing: border-box;
+  line-height: 38rpx;
+}
+
+.nickname-input:focus {
+  border-color: #FFC107;
+  background-color: #ffffff;
+}
+
+/* 底部按钮区 */
+.edit-footer {
+  display: flex;
+  gap: 20rpx;
+  margin-top: 10rpx;
+}
+
+.btn-cancel {
+  flex: 1;
+  padding: 30rpx;
+  background-color: #f0f0f0;
+  color: #666666;
+  font-size: 30rpx;
+  font-weight: 500;
+  border-radius: 12rpx;
+  border: none;
+}
+
+.btn-save {
+  flex: 1;
+  padding: 30rpx;
+  background-color: #FFC107;
+  color: #5D4037;
+  font-size: 30rpx;
+  font-weight: bold;
+  border-radius: 12rpx;
+  border: none;
+}
+
+/* ========== 分享房间悬浮窗 ========== */
+/* 分享悬浮窗使用居中布局，而不是底部弹出 */
+.modal-overlay {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.share-modal {
+  width: 600rpx;
+  background-color: #ffffff;
+  border-radius: 30rpx;
+  padding: 50rpx 40rpx 40rpx;
+  position: relative;
+  box-shadow: 0 8rpx 40rpx rgba(0, 0, 0, 0.15);
+  animation: slideIn 0.3s ease-out;
+}
+
+/* 动画效果 */
+@keyframes slideIn {
+  from {
+    opacity: 0;
+    transform: scale(0.9);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+/* 关闭按钮 */
+.share-close-btn {
+  position: absolute;
+  top: 20rpx;
+  right: 20rpx;
+  width: 60rpx;
+  height: 60rpx;
+  line-height: 60rpx;
+  text-align: center;
+  font-size: 40rpx;
+  color: #999999;
+  background-color: #f8f8f8;
+  border-radius: 50%;
+}
+
+/* 标题区域 */
+.share-header {
+  text-align: center;
+  margin-bottom: 30rpx;
+}
+
+.share-title {
+  font-size: 36rpx;
+  font-weight: bold;
+  color: #333333;
+}
+
+/* 房号显示 */
+.share-room-code {
+  text-align: center;
+  margin-bottom: 40rpx;
+  padding: 20rpx 30rpx;
+  background-color: #FFF8E1;
+  border-radius: 16rpx;
+}
+
+.share-room-label {
+  font-size: 32rpx;
+  color: #666666;
+  font-weight: 500;
+}
+
+.share-room-value {
+  font-size: 48rpx;
+  color: #5D4037;
+  font-weight: bold;
+  letter-spacing: 8rpx;
+  margin-left: 10rpx;
+}
+
+/* 小程序码容器 */
+.share-qrcode-container {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  margin-bottom: 30rpx;
+}
+
+.share-qrcode-image {
+  width: 400rpx;
+  height: 400rpx;
+  border-radius: 16rpx;
+  background-color: #f8f8f8;
+  box-shadow: 0 4rpx 16rpx rgba(0, 0, 0, 0.08);
+}
+
+.share-qrcode-loading {
+  width: 400rpx;
+  height: 400rpx;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background-color: #f8f8f8;
+  border-radius: 16rpx;
+  color: #999999;
+  font-size: 28rpx;
+}
+
+/* 小程序码占位图（仅在模拟器环境下显示） */
+.share-qrcode-placeholder {
+  width: 400rpx;
+  height: 400rpx;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  background: linear-gradient(135deg, #FFF8E1 0%, #FFECB3 100%);
+  border-radius: 16rpx;
+  border: 2rpx dashed #FFC107;
+}
+
+.placeholder-icon {
+  font-size: 100rpx;
+  margin-bottom: 20rpx;
+}
+
+.placeholder-text {
+  font-size: 26rpx;
+  color: #666666;
+  font-weight: 500;
+  text-align: center;
+  padding: 0 40rpx;
+  margin-bottom: 10rpx;
+}
+
+.placeholder-hint {
+  font-size: 22rpx;
+  color: #999999;
+  text-align: center;
+  padding: 0 40rpx;
+}
+
+/* 提示文字 */
+.share-tip {
+  text-align: center;
+  margin-bottom: 30rpx;
+}
+
+.share-tip text {
+  font-size: 26rpx;
+  color: #999999;
+}
+
+/* 转发按钮 */
+.btn-share-forward {
+  width: 100%;
+  height: 100rpx;
+  background-color: #FFC107;
+  color: #5D4037;
+  font-size: 36rpx;
+  font-weight: bold;
+  border-radius: 50rpx;
+  border: none;
+  box-shadow: 0 4rpx 16rpx rgba(255, 193, 7, 0.3);
+}
+
+
+
+
+

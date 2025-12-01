@@ -1,0 +1,11 @@
+{
+  "navigationBarTitleText": "游戏记分台",
+  "navigationBarBackgroundColor": "#FFC107",
+  "navigationBarTextStyle": "black",
+  "backgroundColor": "#f8f8f8",
+  "enablePullDownRefresh": false,
+  "disableScroll": false
+}
+
+
+

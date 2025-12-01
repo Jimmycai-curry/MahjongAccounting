@@ -1,0 +1,57 @@
+<!-- 规则设置页面 -->
+<!-- 功能：设置底分和番型分值，创建房间 -->
+<view class="rules-container">
+  <!-- 底分设置区域 -->
+  <view class="section">
+    <view class="section-item">
+      <text class="label">底分</text>
+      <input 
+        class="input-number" 
+        type="digit" 
+        value="{{baseScore}}" 
+        bindinput="onBaseScoreInput"
+        placeholder="请输入底分"
+      />
+    </view>
+  </view>
+
+  <!-- 番型分值配置区域 -->
+  <view class="section">
+    <view class="section-header">
+      <text class="section-title">牌型分值（按常用度排序）</text>
+    </view>
+    <view class="hand-types-list">
+      <!-- 循环渲染每个番型 -->
+      <view 
+        wx:for="{{handTypes}}" 
+        wx:for-item="hand" 
+        wx:key="index" 
+        class="hand-type-item"
+      >
+        <text class="hand-name">{{hand.name}}</text>
+        <input 
+          class="input-score" 
+          type="digit" 
+          value="{{hand.score}}" 
+          data-index="{{index}}"
+          bindinput="onScoreInput"
+          placeholder="分值"
+        />
+      </view>
+    </view>
+  </view>
+
+  <!-- 固定底部按钮 -->
+  <view class="bottom-action">
+    <button 
+      class="btn-start" 
+      bindtap="startGame" 
+      hover-class="btn-hover"
+    >
+      分享给牌友，开始游戏
+    </button>
+  </view>
+</view>
+
+
+
