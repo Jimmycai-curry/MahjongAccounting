@@ -57,7 +57,7 @@ exports.main = async (event, context) => {
         data: {
           openid: OPENID,  // 显式保存 openid，方便后续查询和关联
           nickname: '麻将玩家',  // 默认昵称
-          avatar: 'cloud://default-avatar.png',  // 默认头像
+          avatar: '/static/logo.png',  // 默认头像（使用本地资源路径）
           createdAt: Date.now(),
           updatedAt: Date.now()
         }
@@ -67,7 +67,7 @@ exports.main = async (event, context) => {
         id: createRes._id,
         openid: OPENID,
         nickname: '麻将玩家',
-        avatar: 'cloud://default-avatar.png'
+        avatar: '/static/logo.png'  // 默认头像（使用本地资源路径）
       }
       
       // 初始化用户统计数据

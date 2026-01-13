@@ -2,13 +2,90 @@
 
 .rules-container {
   min-height: 100vh;
-  background-color: #ffffff;
+  /* 添加麻将桌质感背景渐变 */
+  background: linear-gradient(135deg, #f5f5f5 0%, #e8e8e8 50%, #f0f0f0 100%);
+  /* 添加纹理效果（噪点） */
+  background-image: 
+    radial-gradient(circle at 20% 50%, rgba(255, 255, 255, 0.1) 0%, transparent 50%),
+    radial-gradient(circle at 80% 80%, rgba(0, 0, 0, 0.02) 0%, transparent 50%);
   padding-bottom: 160rpx; /* 为底部按钮预留空间 */
+  /* 添加淡入动画 */
+  animation: fadeIn 0.5s ease-in-out;
+}
+
+/* 淡入动画 */
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* 预设模板区域 */
+.preset-section {
+  padding: 30rpx 40rpx;
+  background-color: #ffffff;
+  border-bottom: 2rpx solid #f0f0f0;
+  box-shadow: 0 2rpx 8rpx rgba(0, 0, 0, 0.04);
+}
+
+.preset-section .section-title {
+  font-size: 28rpx;
+  color: #5D4037;
+  font-weight: 700;
+  margin-bottom: 20rpx;
+  display: block;
+  letter-spacing: 1rpx;
+}
+
+.preset-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 16rpx;
+}
+
+/* 预设按钮 - 增强金色质感 */
+.preset-btn {
+  width: 100%;
+  padding: 20rpx 25rpx;
+  background: linear-gradient(135deg, #FFF9E6 0%, #FFF3CC 50%, #FFECB3 100%);
+  border-radius: 16rpx;
+  border: 2rpx solid #FFC107;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  box-shadow: 0 4rpx 12rpx rgba(255, 193, 7, 0.2);
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.preset-btn:active {
+  transform: scale(0.98);
+  box-shadow: 0 2rpx 8rpx rgba(255, 193, 7, 0.15);
+}
+
+.preset-name {
+  font-size: 28rpx;
+  color: #5D4037;
+  font-weight: bold;
+  display: block;
+}
+
+.preset-desc {
+  font-size: 22rpx;
+  color: #999999;
+  display: block;
+  margin-top: 6rpx;
 }
 
 /* 区块容器 */
 .section {
+  background-color: #ffffff;
   border-bottom: 2rpx solid #f0f0f0;
+  box-shadow: 0 2rpx 8rpx rgba(0, 0, 0, 0.04);
+  margin-top: 20rpx;
 }
 
 /* 单个设置项 */
@@ -35,6 +112,14 @@
   border-radius: 16rpx;
   text-align: center;
   font-size: 32rpx;
+  background-color: #fafafa;
+  transition: all 0.3s ease;
+}
+
+.input-number:focus {
+  border-color: #FFC107;
+  background-color: #ffffff;
+  box-shadow: 0 0 0 4rpx rgba(255, 193, 7, 0.1);
 }
 
 /* 区块标题 */
@@ -43,9 +128,10 @@
 }
 
 .section-title {
-  font-size: 26rpx;
-  color: #999999;
-  font-weight: 600;
+  font-size: 28rpx;
+  color: #5D4037;
+  font-weight: 700;
+  letter-spacing: 1rpx;
 }
 
 /* 番型列表容器 */
@@ -53,24 +139,36 @@
   padding: 0 40rpx 30rpx;
 }
 
-/* 单个番型项 */
+/* 单个番型项 - 增强视觉效果 */
 .hand-type-item {
   display: flex;
   justify-content: space-between;
   align-items: center;
   padding: 24rpx 30rpx;
-  background-color: #f8f8f8;
+  /* 添加渐变背景 */
+  background: linear-gradient(135deg, #fafafa 0%, #f5f5f5 100%);
   border-radius: 16rpx;
   margin-bottom: 20rpx;
+  /* 添加阴影 */
+  box-shadow: 0 2rpx 8rpx rgba(0, 0, 0, 0.04);
+  border: 2rpx solid transparent;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.hand-type-item:active {
+  transform: translateY(-2rpx);
+  box-shadow: 0 4rpx 12rpx rgba(0, 0, 0, 0.08);
+  border-color: #FFC107;
 }
 
 /* 番型名称 */
 .hand-name {
   font-size: 30rpx;
   color: #333333;
+  font-weight: 600;
 }
 
-/* 分值输入框 */
+/* 分值输入框 - 增强交互效果 */
 .input-score {
   width: 120rpx;
   height: 60rpx;
@@ -80,6 +178,15 @@
   background-color: #ffffff;
   text-align: center;
   font-size: 28rpx;
+  font-weight: bold;
+  color: #FFC107;
+  transition: all 0.3s ease;
+}
+
+.input-score:focus {
+  border-color: #FFC107;
+  box-shadow: 0 0 0 4rpx rgba(255, 193, 7, 0.1);
+  transform: scale(1.05);
 }
 
 /* 固定底部操作区 */
@@ -95,17 +202,24 @@
   z-index: 999;
 }
 
-/* 开始游戏按钮 */
+/* 开始游戏按钮 - 金色渐变质感 */
 .btn-start {
   width: 100%;
   height: 100rpx;
-  background-color: #FFC107; /* 麻将金色 */
-  color: #5D4037; /* 麻将棕色 */
+  background: linear-gradient(135deg, #FFD54F 0%, #FFC107 50%, #FFB300 100%);
+  color: #5D4037;
   font-size: 36rpx;
-  font-weight: bold;
+  font-weight: 900;
   border-radius: 30rpx;
-  box-shadow: 0 8rpx 20rpx rgba(0, 0, 0, 0.15);
+  box-shadow: 0 8rpx 24rpx rgba(255, 193, 7, 0.4), 0 4rpx 8rpx rgba(255, 193, 7, 0.2);
   border: none;
+  letter-spacing: 2rpx;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.btn-start:active {
+  transform: translateY(2rpx) scale(0.98);
+  box-shadow: 0 4rpx 12rpx rgba(255, 193, 7, 0.3);
 }
 
 /* 按钮按下效果 */

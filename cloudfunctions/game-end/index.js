@@ -35,9 +35,9 @@ exports.main = async (event, context) => {
       }
     }
     
-    // 计算游戏时长（秒）
+    // 计算游戏时长（毫秒）
     const duration = room.startedAt 
-      ? Math.floor((Date.now() - room.startedAt) / 1000)
+      ? Date.now() - room.startedAt
       : 0
     
     // 保存历史记录（为每个玩家创建一条记录）

@@ -5,7 +5,7 @@
 <view class="home-container">
   <!-- Logo/Title Area -->
   <view class="header">
-    <text class="logo-emoji">🀄</text>
+    <image class="logo-image" src="/static/logo.png" mode="aspectFit"></image>
     <text class="title">麻将极速记分</text>
     <text class="subtitle">赢家一触即发，算分永不出错</text>
   </view>

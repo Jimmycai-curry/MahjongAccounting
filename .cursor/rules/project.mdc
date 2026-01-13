@@ -1,0 +1,416 @@
+---
+alwaysApply: true
+---
+
+# 麻将极速记分 - 项目开发规则
+
+## 项目信息
+
+- **项目名称**: 麻将极速记分
+- **技术栈**: TypeScript + 微信小程序原生 + 微信云开发
+- **云环境**: cloud1-0geroyqk781b1e71
+- **小程序ID**: wx88c6e8c6fcb2e4b0
+
+## 必须遵守的核心规范
+
+### 1. TypeScript严格模式
+
+**规则**:
+
+- 已启用 `strict: true`，禁止使用 `any` 类型（除非有明确注释说明原因）
+- 所有函数必须有参数和返回值类型注解
+- 所有页面 data 必须定义类型接口
+
+**参考配置**: [tsconfig.json](../tsconfig.json)
+
+**示例**:
+
+```typescript
+// 正确：有完整的类型注解
+async call(functionName: string, data: any = {}): Promise<any> {
+  // ...
+}
+
+// 错误：缺少返回类型
+async call(functionName: string, data: any = {}) {
+  // ...
+}
+```
+
+---
+
+### 2. 云函数调用规范
+
+**规则**:
+
+- 统一使用 `cloudService.call('函数名', {参数})` 调用云函数
+- 所有云函数调用必须包含 try-catch 错误处理
+- 成功和失败都要有用户友好提示和日志输出
+- 云函数返回格式必须为 `{ success: boolean, data?: any, message?: string }`
+
+**参考**: [miniprogram/utils/cloud.ts](../miniprogram/utils/cloud.ts)
+
+**示例**:
+
+```typescript
+try {
+  wx.showLoading({ title: '加载中...' })
+  const res = await cloudService.call('room-create', { rules })
+  wx.hideLoading()
+  // 处理成功逻辑
+} catch (err: any) {
+  wx.hideLoading()
+  console.error('❌ 操作失败', err)
+  wx.showToast({
+    title: err.message || '操作失败',
+    icon: 'none'
+  })
+}
+```
+
+**已实现的云函数列表**:
+
+- `user-login` - 用户登录
+- `user-update` - 更新用户信息
+- `room-create` - 创建房间
+- `room-join` - 加入房间
+- `room-leave` - 离开房间
+- `room-generateQRCode` - 生成小程序码
+- `game-submitWin` - 提交胡牌
+- `game-submitGang` - 提交杠牌
+- `game-undo` - 撤销操作
+- `game-end` - 结束游戏
+- `history-list` - 获取历史记录列表
+- `history-detail` - 获取历史记录详情
+
+---
+
+### 3. 状态管理规范
+
+**规则**:
+
+- 使用 store 作为唯一数据源，通过 `store.subscribe()` 订阅状态变化
+- 禁止直接访问 globalData，使用 store 方法代替
+- store 管理的状态：用户信息、房间信息、游戏状态、玩家列表、游戏日志
+
+**参考**: [miniprogram/store/index.ts](../miniprogram/store/index.ts)
+
+**示例**:
+
+```typescript
+// 正确：使用 store 获取和更新数据
+const userInfo = store.getUserInfo()
+store.setUserInfo(updatedUserInfo)
+store.subscribe('userInfo', (data) => {
+  console.log('用户信息变化:', data)
+})
+
+// 错误：直接访问 globalData
+const userInfo = getApp().globalData.userInfo
+```
+
+**Store 主要方法**:
+
+- `setUserInfo(userInfo)` / `getUserInfo()` - 用户信息管理
+- `setRoomInfo(roomInfo)` / `getRoomInfo()` - 房间信息管理
+- `updatePlayers(players)` - 更新玩家列表
+- `updateGameLog(gameLog)` - 更新游戏日志
+- `updateGameStatus(status)` - 更新游戏状态
+- `resetRoom()` - 重置房间信息
+
+---
+
+### 4. 页面开发规范
+
+**规则**:
+
+- 页面使用 `Page({ })` 定义，不要使用 Component
+- 数据定义在 `data: { }` 中，必须定义类型接口
+- 方法直接定义在 Page 对象中，不需要 `methods:` 对象
+- 模板使用微信小程序语法（wx:if, wx:for, bindtap 等）
+
+**参考**: [miniprogram/pages/game/game.ts](../miniprogram/pages/game/game.ts)
+
+**示例**:
+
+```typescript
+Page({
+  /**
+   * 页面数据
+   */
+  data: {
+    roomInfo: {} as any,
+    players: [] as any[],
+  },
+
+  /**
+   * 生命周期：页面加载
+   */
+  onLoad(options: any) {
+    console.log('📄 页面加载', options)
+  },
+
+  /**
+   * 点击处理
+   */
+  onTap(e: any) {
+    console.log('点击事件', e)
+  },
+})
+```
+
+---
+
+### 5. 注释规范
+
+**规则**:
+
+- 所有文件顶部必须有文件用途说明注释（使用双斜杠）
+- 所有函数必须有中文注释说明功能（JSDoc 格式）
+- 关键业务逻辑必须有行内注释
+- 复杂算法必须有详细说明
+- 使用 emoji 增强可读性（如 📄、☁️、✅、❌）
+
+**示例**:
+
+```typescript
+// 游戏记分台页面
+// 功能：显示玩家信息、记录游戏日志、提交胡牌/杠牌、撤销操作、结束游戏
+
+import cloudService from '../../utils/cloud'
+import store from '../../store/index'
+
+Page({
+  /**
+   * 生命周期：页面加载
+   */
+  onLoad(options: any) {
+    console.log('📄 游戏页面加载', options)
+  },
+
+  /**
+   * 提交胡牌
+   * 调用云函数提交胡牌记录，更新玩家积分
+   */
+  async confirmWin() {
+    // 1. 验证番型
+    if (selectedHandTypes.length === 0) {
+      wx.showToast({
+        title: '请选择番型',
+        icon: 'none'
+      })
+      return
+    }
+
+    // 2. 调用云函数
+    try {
+      const res = await cloudService.call('game-submitWin', {
+        roomId: roomInfo._id,
+        winType: winType,
+        handTypes: selectedHandTypes,
+        horseCount: horseCount
+      })
+      console.log('✅ 胡牌提交成功')
+    } catch (err) {
+      console.error('❌ 提交失败', err)
+    }
+  }
+})
+```
+
+---
+
+### 6. UI组件使用规范
+
+**规则**:
+
+- 使用语义化的 class 命名（kebab-case）
+- 主题色：金色 #FFC107，棕色 #5D4037
+- 使用微信小程序原生组件，参考微信小程序官方文档
+
+**参考**: [miniprogram/app.json](../miniprogram/app.json)
+
+**常用原生组件**:
+
+- `button` - 按钮
+- `view` - 视图容器
+- `text` - 文本
+- `input` - 输入框
+- `scroll-view` - 可滚动视图
+- `picker` - 选择器
+- `modal` - 模态对话框
+
+**示例**:
+
+```xml
+<button class="btn-primary" bindtap="createRoom">
+  创建房间
+</button>
+
+<view class="popup" wx:if="{{showWinPanel}}" bindtap="closeWinPanel">
+  <!-- 弹窗内容 -->
+</view>
+```
+
+---
+
+## 文件结构规范
+
+```text
+miniprogram/
+├── pages/           # 页面文件（每个页面4个文件：.wxml, .wxss, .ts, .json）
+│   ├── index/       # 首页
+│   ├── game/        # 游戏记分台
+│   ├── settlement/  # 结算页
+│   ├── history/     # 历史记录
+│   ├── profile/     # 个人中心
+│   └── rules/       # 规则设置
+├── store/           # 全局状态管理
+│   └── index.ts
+├── utils/           # 工具类
+│   ├── cloud.ts     # 云函数调用封装
+│   ├── realtime.ts  # 实时监听封装
+│   ├── calculator.ts # 分数计算工具
+│   ├── storage.ts   # 本地存储工具
+│   └── util.ts      # 通用工具
+├── app.json         # 全局配置
+├── app.ts           # 应用入口
+└── app.wxss         # 全局样式
+
+cloudfunctions/      # 云函数（每个云函数包含 index.js 和 package.json）
+├── user-login/
+├── user-update/
+├── room-create/
+├── room-join/
+├── room-leave/
+├── room-generateQRCode/
+├── game-submitWin/
+├── game-submitGang/
+├── game-undo/
+├── game-end/
+├── history-list/
+└── history-detail/
+
+typings/             # TypeScript 类型定义
+docs/                # 项目文档
+```
+
+---
+
+## 错误处理规范
+
+**规则**:
+
+- 所有异步操作必须有错误处理
+- 网络错误需要提供重试机制
+- 用户错误需要友好提示
+- 开发环境使用 console.log 记录详细日志
+
+**示例**:
+
+```typescript
+try {
+  await wx.cloud.callFunction({
+    name: 'some-function',
+    data: { /* ... */ }
+  })
+} catch (err: any) {
+  console.error('❌ 操作失败:', err)
+  wx.showToast({
+    title: err.errMsg || '操作失败，请重试',
+    icon: 'none',
+    duration: 3000
+  })
+}
+```
+
+---
+
+## 样式规范
+
+**规则**:
+
+- 使用 2 空格缩进
+- 主题色：金色 #FFC107，棕色 #5D4037
+- 响应式设计使用 rpx 单位
+- 使用语义化的 class 命名（kebab-case）
+
+**示例**:
+
+```css
+.page-container {
+  padding: 20rpx;
+  background-color: #F5F5DC;
+}
+
+.player-card {
+  display: flex;
+  align-items: center;
+  padding: 24rpx;
+  background-color: #ffffff;
+  border-radius: 12rpx;
+}
+```
+
+---
+
+## 详细规范文档
+
+- **数据存储方案**: [docs/设计对比-数据存储方案.md](../docs/设计对比-数据存储方案.md)
+- **产品需求**: [docs/prd.md](../docs/prd.md)
+- **UI/UX设计**: [docs/UIUX 设计需求文档.md](../docs/UIUX 设计需求文档.md)
+- **麻将计分规则**: [docs/麻将计分规则-杠牌和胡牌.md](../docs/麻将计分规则-杠牌和胡牌.md)
+- **开发指南**: [快速开始.md](../快速开始.md)
+- **环境配置**: [docs/环境配置指引.md](../docs/环境配置指引.md)
+- **迁移进度**: [docs/迁移进度报告.md](../docs/迁移进度报告.md)
+
+---
+
+## 开发注意事项
+
+**数据库集合**:
+
+- `users` - 用户信息
+- `rooms` - 房间信息（code 字段需要唯一索引）
+- `gameHistory` - 游戏历史
+- `userStats` - 用户统计
+
+**实时同步**:
+
+- 使用 `realtimeService.watchRoom(roomId, callback)` 监听房间数据变化
+- 页面卸载时必须调用 `realtimeService.close()` 关闭监听
+
+**头像上传**:
+
+- 云存储 fileID 需要转换为临时 URL 才能被其他用户访问
+- 使用 `wx.cloud.getTempFileURL()` 批量转换
+
+**分享功能**:
+
+- 小程序码生成通过云函数 `room-generateQRCode`
+- 分享链接格式：`/pages/index/index?roomCode=XXX`
+
+**调试技巧**:
+
+```typescript
+console.log('📝 用户信息:', store.getUserInfo())
+console.log('🏠 房间信息:', store.dump())
+```
+
+---
+
+## 开发者提示
+
+你是 0 基础的小白用户，在生成代码后我会：
+
+- 添加简单的中文注释，帮助你理解代码功能
+- 用清晰的结构组织代码
+- 提供可运行的完整示例
+- 在需要的地方添加使用说明
+
+遇到问题时，请：
+
+1. 先查看相关的详细文档
+2. 查看示例代码中的注释
+3. 使用 console.log 调试，查看输出
+4. 参考已完成的页面（如 pages/index/）作为模板

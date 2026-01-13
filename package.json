@@ -1,18 +1,18 @@
 {
-  "name": "miniprogram-ts-quickstart",
+  "name": "mahjong-accounting",
   "version": "1.0.0",
-  "scripts": {},
-  "keywords": [],
+  "description": "麻将极速记分 - 专为朋友间麻将局设计的极速计分器",
   "author": "",
   "license": "ISC",
-  "devDependencies": {
-    "miniprogram-api-typings": "^2.8.3-1"
-  },
+  "keywords": ["miniprogram", "mahjong", "accounting", "game-scoring"],
   "main": "index.js",
+  "scripts": {},
   "directories": {
     "doc": "docs"
   },
-  "description": "",
+  "devDependencies": {
+    "miniprogram-api-typings": "^4.1.2"
+  },
   "dependencies": {
     "tdesign-miniprogram": "^1.11.2"
   }

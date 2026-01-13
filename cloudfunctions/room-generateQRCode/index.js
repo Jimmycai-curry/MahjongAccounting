@@ -30,7 +30,8 @@ exports.main = async (event, context) => {
     
     const result = await cloud.openapi.wxacode.getUnlimited({
       scene: `code=${roomCode}`,  // 场景值，扫码后会在 onLoad 的 options.scene 中获取
-      page: 'pages/index/index',  // 扫码后跳转的页面
+      // 不传 page 参数，让微信自动跳转到小程序首页（app.json 中 pages 数组第一个页面）
+      // 这样可以避免真机环境对页面路径匹配的严格要求
       width: 280,  // 二维码宽度（像素），默认430
       autoColor: false,  // 不自动配置线条颜色
       lineColor: {  // 设置线条颜色为棕色（麻将主题色）

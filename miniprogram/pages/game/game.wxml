@@ -119,94 +119,112 @@
 
   <!-- 胡牌面板 Modal -->
   <view wx:if="{{showWinPanel}}" class="modal-overlay" bindtap="closeAllPanels" catchtouchmove="preventMove">
-    <view class="bottom-sheet" catchtap="stopPropagation">
-      <!-- 面板标题 -->
-      <view class="panel-header">
-        <text class="panel-title">选择胡牌牌型</text>
-        <text class="close-btn" bindtap="closeAllPanels">✕</text>
-      </view>
-
-      <!-- 胡牌类型选择 -->
-      <view class="panel-section">
-        <view class="win-type-buttons">
-          <button 
-            class="win-type-btn {{winType === '自摸' ? 'active' : ''}}" 
-            bindtap="selectSelfWin"
-            hover-class="none"
-          >
-            自摸
-          </button>
-          <button 
-            class="win-type-btn {{winType === '接炮' ? 'active' : ''}}" 
-            bindtap="selectOtherWin"
-            hover-class="none"
-          >
-            接炮
-          </button>
+    <scroll-view class="scrollable-bottom-sheet" scroll-y>
+      <view class="bottom-sheet" catchtap="stopPropagation">
+        <!-- 面板标题 -->
+        <view class="panel-header">
+          <text class="panel-title">选择胡牌牌型</text>
+          <text class="close-btn" bindtap="closeAllPanels">✕</text>
         </view>
 
-        <!-- 选择放炮玩家 (接炮时显示) -->
-        <view wx:if="{{winType === '接炮'}}" class="player-selection">
-          <text class="selection-label">选择放炮玩家：</text>
-          <view class="player-buttons">
+        <!-- 胡牌类型选择 -->
+        <view class="panel-section">
+          <view class="win-type-buttons">
             <button 
-              wx:for="{{otherPlayers}}" 
-              wx:key="id" 
-              class="player-btn {{selectedLoser === item.id ? 'active' : ''}}"
-              bindtap="selectLoser"
-              data-id="{{item.id}}"
+              class="win-type-btn {{winType === '自摸' ? 'active' : ''}}" 
+              bindtap="selectSelfWin"
               hover-class="none"
             >
-              {{item.name}}
+              自摸
+            </button>
+            <button 
+              class="win-type-btn {{winType === '接炮' ? 'active' : ''}}" 
+              bindtap="selectOtherWin"
+              hover-class="none"
+            >
+              接炮
+            </button>
+          </view>
+
+          <!-- 选择放炮玩家 (接炮时显示) -->
+          <view wx:if="{{winType === '接炮'}}" class="player-selection">
+            <text class="selection-label">选择放炮玩家：</text>
+            <view class="player-buttons">
+              <button 
+                wx:for="{{otherPlayers}}" 
+                wx:key="id" 
+                class="player-btn {{selectedLoser === item.id ? 'active' : ''}}"
+                bindtap="selectLoser"
+                data-id="{{item.id}}"
+                hover-class="none"
+              >
+                {{item.name}}
+              </button>
+            </view>
+          </view>
+        </view>
+
+        <!-- 中马数输入 -->
+        <view class="panel-section">
+          <view class="input-row">
+            <text class="input-label">中马数</text>
+            <input 
+              class="input-number" 
+              type="digit" 
+              value="{{horseCount}}" 
+              bindinput="onHorseCountInput"
+            />
+          </view>
+        </view>
+
+        <!-- 番型多选 -->
+        <view class="panel-section">
+          <!-- 基础番型 -->
+          <text class="section-label">基础番型（常用）</text>
+          <view class="hand-types-row">
+            <view 
+              wx:for="{{basicHandTypes}}" 
+              wx:key="name" 
+              class="hand-type-card {{item.selected ? 'selected' : ''}}"
+              bindtap="toggleHandType"
+              data-name="{{item.name}}"
+            >
+              <text class="hand-type-name">{{item.name}}</text>
+              <text class="hand-type-score">{{item.score}}番</text>
+            </view>
+          </view>
+
+          <!-- 进阶番型 -->
+          <text class="section-label" style="margin-top: 30rpx;">进阶番型（高级）</text>
+          <view class="hand-types-row">
+            <view 
+              wx:for="{{advancedHandTypes}}" 
+              wx:key="name" 
+              class="hand-type-card {{item.selected ? 'selected' : ''}}"
+              bindtap="toggleHandType"
+              data-name="{{item.name}}"
+            >
+              <text class="hand-type-name">{{item.name}}</text>
+              <text class="hand-type-score">{{item.score}}番</text>
+            </view>
+          </view>
+        </view>
+
+        <!-- 底部确认区（选择了番型才显示） -->
+        <view wx:if="{{selectedHandTypes.length > 0}}" class="win-footer" catchtap="stopPropagation">
+          <view class="total-display">
+            <text class="total-value">{{totalScore}}</text>
+            <text class="total-label">总分</text>
+            <text class="selected-list">{{selectedHandTypeNames}}</text>
+          </view>
+          <view class="footer-action">
+            <button class="btn-confirm" bindtap="confirmWin" hover-class="btn-hover">
+              ✓ 确认胡牌
             </button>
           </view>
         </view>
       </view>
-
-      <!-- 中马数输入 -->
-      <view class="panel-section">
-        <view class="input-row">
-          <text class="input-label">中马数</text>
-          <input 
-            class="input-number" 
-            type="digit" 
-            value="{{horseCount}}" 
-            bindinput="onHorseCountInput"
-          />
-        </view>
-      </view>
-
-      <!-- 番型多选 -->
-      <view class="panel-section">
-        <text class="section-label">选择番型（可多选）</text>
-        <view class="hand-types-grid">
-          <view 
-            wx:for="{{handTypes}}" 
-            wx:key="name" 
-            class="hand-type-card {{item.selected ? 'selected' : ''}}"
-            bindtap="toggleHandType"
-            data-name="{{item.name}}"
-          >
-            <text class="hand-type-name">{{item.name}}</text>
-            <text class="hand-type-score">{{item.score}}番</text>
-          </view>
-        </view>
-      </view>
-
-      <!-- 底部确认区（选择了番型才显示） -->
-      <view wx:if="{{selectedHandTypes.length > 0}}" class="win-footer" catchtap="stopPropagation">
-        <view class="total-display">
-          <text class="total-value">{{totalScore}}</text>
-          <text class="total-label">总分</text>
-          <text class="selected-list">{{selectedHandTypeNames}}</text>
-        </view>
-        <view class="footer-action">
-          <button class="btn-confirm" bindtap="confirmWin" hover-class="btn-hover">
-            ✓ 确认胡牌
-          </button>
-        </view>
-      </view>
-    </view>
+    </scroll-view>
   </view>
 
   <!-- 杠牌面板 Modal -->
@@ -292,9 +310,21 @@
       </view>
 
       <view class="panel-section">
-        <button class="btn-end-game" bindtap="endGame" hover-class="btn-hover">
+        <!-- 只有房主可以看到结束牌局按钮 -->
+        <button 
+          wx:if="{{roomInfo.ownerId === currentUser.openid}}"
+          class="btn-end-game" 
+          bindtap="endGame" 
+          hover-class="btn-hover"
+        >
           结束牌局
         </button>
+        
+        <!-- 非房主显示提示 -->
+        <view wx:else class="menu-tip">
+          <text class="tip-icon">ℹ️</text>
+          <text class="tip-text">只有房主可以结束牌局</text>
+        </view>
       </view>
     </view>
   </view>
@@ -356,7 +386,7 @@
   </view>
 
   <!-- 分享房间悬浮窗 Modal -->
-  <view wx:if="{{showShareModal}}" class="modal-overlay" bindtap="closeShareModal" catchtouchmove="preventMove">
+  <view wx:if="{{showShareModal}}" class="modal-overlay share-overlay" bindtap="closeShareModal" catchtouchmove="preventMove">
     <view class="share-modal" catchtap="stopPropagation">
       <!-- 关闭按钮 -->
       <view class="share-close-btn" bindtap="closeShareModal">✕</view>

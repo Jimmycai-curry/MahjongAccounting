@@ -252,3 +252,13 @@ export function calculateAllLogDisplays(rawLog: any[], players: any[], baseScore
     }
   })
 }
+
+/**
+ * 验证房间号是否合法
+ * @param roomCode - 房间号
+ * @returns 是否合法（6位数字）
+ */
+export function isValidRoomCode(roomCode: string): boolean {
+  // 房间号必须是6位数字
+  return /^\d{6}$/.test(roomCode)
+}

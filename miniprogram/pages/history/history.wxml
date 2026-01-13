@@ -32,7 +32,7 @@
             wx:key="index" 
             class="player-result"
           >
-            <text class="player-name">{{player.nickname}}</text>
+            <text class="player-name">{{player.name}}</text>
             <text class="player-score {{player.score >= 0 ? 'positive' : 'negative'}}">
               {{player.score > 0 ? '+' : ''}}{{player.score}}
             </text>

@@ -48,7 +48,8 @@ exports.main = async (event, context) => {
         rounds: item.rounds,
         duration: item.duration,
         createdAt: item.createdAt,
-        playerCount: item.players.length
+        playerCount: item.players.length,
+        players: item.players  // 添加完整的玩家列表，用于界面显示
       }
     })
     

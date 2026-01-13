@@ -12,7 +12,9 @@ Page({
     page: 1,                    // 当前页码
     pageSize: 20,               // 每页条数
     loading: false,             // 是否正在加载
-    noMore: false               // 是否没有更多数据
+    noMore: false,              // 是否没有更多数据
+    maxFreeHistoryCount: 3,   // 保留字段，暂未使用
+    historyUnlocked: true,      // 默认已解锁，允许查看全部历史
   },
 
   /**
@@ -20,6 +22,10 @@ Page({
    */
   onLoad() {
     console.log('📄 历史记录页面加载')
+    
+    // 直接设置为已解锁，允许查看全部历史记录
+    this.setData({ historyUnlocked: true })
+    
     this.loadHistory()
   },
 
@@ -59,7 +65,7 @@ Page({
   async loadHistory() {
     const { loading, noMore, page, pageSize } = this.data
 
-    // 如果正在加载或已经没有更多数据，则不加载
+    // 如果正在加载或没有更多数据，则不加载
     if (loading || noMore) {
       return
     }
@@ -72,36 +78,37 @@ Page({
       // 调用云函数获取历史记录
       const res = await cloudService.call('history-list', {
         page,
-        pageSize
+        pageSize: pageSize  // 直接使用完整的 pageSize，允许查看全部历史
       })
 
-      if (res.success && res.data && res.data.list) {
-        const list = res.data.list
+      // cloudService.call 成功时直接返回 data 对象，不需要再访问 res.data
+      if (res && res.list) {
+        const list = res.list
 
         // 格式化数据
         const formattedList = list.map((item: any) => ({
           ...item,
-          dateStr: this.formatDate(item.endTime || item.createTime),
+          dateStr: this.formatDate(item.createdAt),  // 使用 createdAt 字段
           durationStr: this.formatDuration(item.duration || 0),
-          roundsCount: item.gameLog ? item.gameLog.length : 0
+          roundsCount: item.rounds || 0  // 使用 rounds 字段
         }))
 
         // 合并到列表
         const newList = [...this.data.historyList, ...formattedList]
 
-        // 判断是否还有更多数据
-        const noMore = list.length < pageSize
+        // 判断是否还有更多数据（使用云函数返回的 hasMore 字段）
+        const hasMore = res.hasMore || false
 
         this.setData({
           historyList: newList,
           page: page + 1,
-          noMore,
+          noMore: !hasMore,
           loading: false
         })
 
-        console.log(`✅ 加载成功，共 ${formattedList.length} 条`)
+        console.log(`✅ 加载成功，共 ${formattedList.length} 条，还有更多: ${hasMore}`)
       } else {
-        throw new Error(res.message || '加载失败')
+        throw new Error('数据格式错误')
       }
 
     } catch (err: any) {
@@ -116,23 +123,31 @@ Page({
   },
 
   /**
-   * 加载更多（滚动到底部触发）
+   * 加载更多历史记录
    */
-  loadMore() {
-    console.log('📜 滚动到底部，加载更多')
+  loadMoreHistory() {
+    // 直接加载更多历史记录
     this.loadHistory()
   },
 
   /**
-   * 查看详情
+   * 滚动到底部，加载更多
+   */
+  loadMore() {
+    this.loadHistory()
+  },
+
+  /**
+   * 跳转到历史记录详情页
    */
   goToDetail(e: any) {
     const id = e.currentTarget.dataset.id
-    console.log('查看详情', id)
-
-    wx.navigateTo({
-      url: `/pages/history/detail?id=${id}`
-    })
+    if (id) {
+      console.log('📄 跳转到详情页', id)
+      wx.navigateTo({
+        url: `/pages/history/detail?id=${id}`
+      })
+    }
   },
 
   /**
@@ -167,8 +182,3 @@ Page({
     return `${hours}小时${mins}分钟`
   }
 })
-
-
-
-
-

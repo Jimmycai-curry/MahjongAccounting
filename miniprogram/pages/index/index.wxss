@@ -2,10 +2,17 @@
 
 .home-container {
   min-height: 100vh;
-  background: linear-gradient(to bottom, var(--mahjong-light), #ffffff);
+  /* 增强渐变背景 - 更丰富的麻将主题色彩 */
+  background: linear-gradient(135deg, #FFF9E6 0%, #F5F5DC 50%, #FFF3CC 100%);
+  /* 添加微妙的纹理效果 */
+  background-image: 
+    radial-gradient(circle at 30% 20%, rgba(255, 193, 7, 0.05) 0%, transparent 50%),
+    radial-gradient(circle at 70% 80%, rgba(93, 64, 55, 0.03) 0%, transparent 50%);
   display: flex;
   flex-direction: column;
   padding: 80rpx 60rpx 60rpx;
+  /* 添加入场动画 */
+  animation: fadeIn 0.6s ease-in-out;
 }
 
 /* ==================== Header区域 ==================== */
@@ -14,24 +21,71 @@
   margin-bottom: 120rpx;
 }
 
-.logo-emoji {
-  font-size: 140rpx;
+/* Logo 图片样式 - 增加弹跳动画 */
+.logo-image {
+  width: 200rpx;
+  height: 200rpx;
   display: block;
-  margin-bottom: 30rpx;
+  margin: 0 auto 30rpx;
+  /* 添加阴影增强立体感 */
+  filter: drop-shadow(0 8rpx 16rpx rgba(0, 0, 0, 0.15));
+  /* 弹跳入场动画 */
+  animation: bounce 1s cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
+/* 弹跳动画 */
+@keyframes bounce {
+  0% {
+    transform: scale(0) rotate(-180deg);
+    opacity: 0;
+  }
+  60% {
+    transform: scale(1.1) rotate(10deg);
+  }
+  100% {
+    transform: scale(1) rotate(0deg);
+    opacity: 1;
+  }
+}
+
+/* 标题文字增强 */
 .title {
-  font-size: 60rpx;
-  font-weight: bold;
-  color: var(--mahjong-brown);
+  font-size: 64rpx;
+  font-weight: 900;
+  /* 金色渐变文字 */
+  background: linear-gradient(135deg, #B8860B 0%, #5D4037 50%, #4E342E 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
   display: block;
   margin-bottom: 20rpx;
+  letter-spacing: 4rpx;
+  /* 文字阴影 */
+  filter: drop-shadow(0 2rpx 8rpx rgba(93, 64, 55, 0.3));
+  /* 淡入动画 */
+  animation: fadeInDown 0.8s ease-out 0.2s both;
+}
+
+/* 从上往下淡入 */
+@keyframes fadeInDown {
+  from {
+    opacity: 0;
+    transform: translateY(-30rpx);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 .subtitle {
   font-size: 28rpx;
-  color: var(--color-text-tertiary);
+  color: #999999;
   display: block;
+  font-weight: 500;
+  line-height: 1.6;
+  /* 淡入动画 - 延迟更久 */
+  animation: fadeIn 1s ease-out 0.4s both;
 }
 
 /* ==================== 操作按钮区域 ==================== */
@@ -42,20 +96,29 @@
   gap: 24rpx;
 }
 
-/* 主要按钮（创建房间） */
+/* 主要按钮（创建房间） - 增强版 */
 .btn-primary {
   width: 100%;
-  height: 100rpx;
-  background-color: var(--mahjong-gold);
+  height: 120rpx;
+  background: linear-gradient(135deg, #FFD54F 0%, #FFC107 50%, #FFB300 100%);
   color: var(--mahjong-brown);
-  font-size: 36rpx;
-  font-weight: bold;
+  font-size: 38rpx;
+  font-weight: 900;
   border-radius: 30rpx;
-  box-shadow: var(--shadow-md);
+  box-shadow: 0 8rpx 24rpx rgba(255, 193, 7, 0.4), 0 4rpx 8rpx rgba(255, 193, 7, 0.2);
   border: none;
   display: flex;
   align-items: center;
   justify-content: center;
+  letter-spacing: 2rpx;
+  /* 按钮入场动画 */
+  animation: slideUp 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) 0.5s both;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.btn-primary:active {
+  transform: translateY(2rpx) scale(0.98);
+  box-shadow: 0 4rpx 12rpx rgba(255, 193, 7, 0.3);
 }
 
 /* 并列按钮容器 */
@@ -64,50 +127,77 @@
   gap: 16rpx;
 }
 
-/* 左侧按钮（输入房间号） */
+/* 左侧按钮（输入房间号） - 金色渐变 */
 .btn-join-left {
   flex: 1;
-  height: 100rpx;
-  background-color: transparent;
-  color: var(--mahjong-brown);
-  font-size: 32rpx;
-  font-weight: bold;
-  border-radius: 30rpx;
-  border: 4rpx solid var(--mahjong-brown);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-/* 右侧按钮（扫码进房） */
-.btn-join-right {
-  flex: 1;
-  height: 100rpx;
-  background-color: var(--mahjong-gold);
+  height: 120rpx;
+  background: linear-gradient(135deg, #FFD54F 0%, #FFC107 100%);
   color: var(--mahjong-brown);
   font-size: 32rpx;
   font-weight: bold;
   border-radius: 30rpx;
   border: none;
-  box-shadow: var(--shadow-sm);
+  box-shadow: 0 6rpx 20rpx rgba(255, 193, 7, 0.3);
   display: flex;
   align-items: center;
   justify-content: center;
+  letter-spacing: 1rpx;
+  animation: slideUp 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) 0.6s both;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
-/* 次要按钮（个人中心） */
+.btn-join-left:active {
+  transform: translateY(2rpx) scale(0.98);
+  box-shadow: 0 2rpx 10rpx rgba(255, 193, 7, 0.2);
+}
+
+/* 右侧按钮（扫码进房） - 金色渐变 */
+.btn-join-right {
+  flex: 1;
+  height: 120rpx;
+  background: linear-gradient(135deg, #FFD54F 0%, #FFC107 100%);
+  color: var(--mahjong-brown);
+  font-size: 32rpx;
+  font-weight: bold;
+  border-radius: 30rpx;
+  border: none;
+  box-shadow: 0 6rpx 20rpx rgba(255, 193, 7, 0.3);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  letter-spacing: 1rpx;
+  animation: slideUp 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) 0.65s both;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.btn-join-right:active {
+  transform: translateY(2rpx) scale(0.98);
+  box-shadow: 0 2rpx 10rpx rgba(255, 193, 7, 0.2);
+}
+
+/* 次要按钮（个人中心） - 半透明质感 */
 .btn-tertiary {
   width: 100%;
-  height: 90rpx;
-  background-color: rgba(255, 255, 255, 0.6);
+  height: 100rpx;
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.8) 0%, rgba(255, 255, 255, 0.6) 100%);
   color: var(--mahjong-brown);
   font-size: 32rpx;
   font-weight: 600;
   border-radius: 30rpx;
-  border: 2rpx solid rgba(93, 64, 55, 0.3);
+  border: 2rpx solid rgba(93, 64, 55, 0.2);
   display: flex;
   align-items: center;
   justify-content: center;
+  box-shadow: 0 4rpx 12rpx rgba(0, 0, 0, 0.08);
+  /* 毛玻璃效果（微信小程序支持） */
+  backdrop-filter: blur(10rpx);
+  animation: slideUp 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) 0.7s both;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.btn-tertiary:active {
+  transform: translateY(2rpx) scale(0.98);
+  background: rgba(255, 255, 255, 0.5);
 }
 
 /* 按钮按下效果 */

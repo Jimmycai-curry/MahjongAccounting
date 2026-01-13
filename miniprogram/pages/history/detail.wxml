@@ -30,7 +30,7 @@
           <text wx:if="{{index === 0}}" class="crown">👑</text>
           <text wx:else class="rank-num">#{{index + 1}}</text>
         </view>
-        <text class="player-name">{{item.nickname}}</text>
+        <text class="player-name">{{item.name}}</text>
         <text class="player-score {{item.score >= 0 ? 'positive' : 'negative'}}">
           {{item.score > 0 ? '+' : ''}}{{item.score}}
         </text>

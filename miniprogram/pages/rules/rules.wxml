@@ -1,6 +1,24 @@
 <!-- 规则设置页面 -->
 <!-- 功能：设置底分和番型分值，创建房间 -->
 <view class="rules-container">
+  <!-- 预设模板区域 -->
+  <view class="preset-section">
+    <text class="section-title">快速开始</text>
+    <view class="preset-grid">
+      <button 
+        wx:for="{{presets}}" 
+        wx:key="name"
+        class="preset-btn"
+        bindtap="applyPreset"
+        data-preset="{{item}}"
+        hover-class="btn-hover"
+      >
+        <text class="preset-name">{{item.name}}</text>
+        <text class="preset-desc">{{item.description}}</text>
+      </button>
+    </view>
+  </view>
+
   <!-- 底分设置区域 -->
   <view class="section">
     <view class="section-item">

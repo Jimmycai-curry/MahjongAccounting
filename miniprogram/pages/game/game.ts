@@ -6,6 +6,47 @@ import realtimeService from '../../utils/realtime'
 import store from '../../store/index'
 import { calculateAllLogDisplays, calculatePlayerPointsInLog } from '../../utils/calculator'
 
+// ==================== 分数滚动动画工具 ====================
+/**
+ * 分数滚动动画
+ * @param element 页面实例(this)
+ * @param targetDataKey 目标数据key,如'players[0].score'
+ * @param oldScore 旧分数
+ * @param newScore 新分数
+ * @param duration 动画时长(毫秒),默认1000ms
+ */
+function animateScoreChange(
+  element: any,
+  targetDataKey: string,
+  oldScore: number,
+  newScore: number,
+  duration: number = 1000
+) {
+  const startTime = Date.now();
+  const diff = newScore - oldScore;
+
+  const animate = () => {
+    const elapsed = Date.now() - startTime;
+    const progress = Math.min(elapsed / duration, 1);
+
+    // 使用缓动函数: easeOutCubic - 开始快,结束慢
+    const easeProgress = 1 - Math.pow(1 - progress, 3);
+    const currentScore = Math.round(oldScore + diff * easeProgress);
+
+    // 更新分数显示
+    const setDataObj: any = {};
+    setDataObj[targetDataKey] = currentScore;
+    element.setData(setDataObj);
+
+    if (progress < 1) {
+      // 小程序环境不支持 requestAnimationFrame，使用 setTimeout 替代
+      setTimeout(animate, 16); // 约 60fps
+    }
+  };
+
+  animate();
+}
+
 Page({
   /**
    * 页面数据
@@ -31,6 +72,8 @@ Page({
     // 游戏规则
     baseScore: 1,
     handTypes: [] as any[],
+    basicHandTypes: [] as any[],   // 基础番型（常用）
+    advancedHandTypes: [] as any[],  // 进阶番型（高级）
 
     // 当前用户信息
     currentUser: null as any,
@@ -59,7 +102,8 @@ Page({
 
     // 编辑玩家信息面板状态
     editNickname: '',        // 编辑中的昵称
-    editAvatar: '',          // 编辑中的头像
+    editAvatar: '',          // 编辑中的头像（临时 URL，用于显示）
+    editAvatarFileId: '',    // 编辑中的头像（云存储 fileID，用于保存）
 
     // 分享悬浮窗状态
     qrCodeImage: '',         // 小程序码图片地址
@@ -78,11 +122,13 @@ Page({
     const userInfo = store.getUserInfo()
     
     // 断言：进入游戏页面时必须已登录
-    console.assert(
-      store.isLoggedIn && userInfo !== null,
-      '❌ 断言失败：进入游戏页面时用户应该已登录',
-      { isLoggedIn: store.isLoggedIn, userInfo }
-    )
+    // 小程序环境不支持 console.assert，使用条件检查替代
+    if (!(store.isLoggedIn && userInfo !== null)) {
+      console.error('❌ 断言失败：进入游戏页面时用户应该已登录', {
+        isLoggedIn: store.isLoggedIn,
+        userInfo
+      })
+    }
     
     this.setData({
       currentUser: userInfo
@@ -105,12 +151,26 @@ Page({
     // 3. 从房间信息中加载游戏规则（修复：不再从本地存储读取，改为从房间数据读取）
     // 这样可以确保所有玩家（包括加入者）都能看到相同的规则
     const rules = roomInfo.rules || { baseScore: 1, handTypes: [] }
+    const handTypes = (rules.handTypes || []).map((h: any) => ({
+      ...h,
+      selected: false  // 初始化时所有番型都未选中
+    }))
+
+    // 将番型分为基础番型和进阶番型
+    // 基础番型：平胡、抢杠胡、杠上开花、碰碰胡、混一色
+    const basicHandTypes = handTypes.filter((h: any) => 
+      ['平胡', '抢杠胡', '杠上开花', '碰碰胡', '混一色'].includes(h.name)
+    )
+    // 进阶番型：其余所有番型
+    const advancedHandTypes = handTypes.filter((h: any) => 
+      !['平胡', '抢杠胡', '杠上开花', '碰碰胡', '混一色'].includes(h.name)
+    )
+
     this.setData({
       baseScore: rules.baseScore || 1,
-      handTypes: (rules.handTypes || []).map((h: any) => ({
-        ...h,
-        selected: false  // 初始化时所有番型都未选中
-      }))
+      handTypes,
+      basicHandTypes,
+      advancedHandTypes
     })
 
     // 4. 初始化房间数据
@@ -142,13 +202,18 @@ Page({
   /**
    * 分享配置
    * 当用户点击右上角转发按钮或点击 open-type="share" 的按钮时触发
+   * 任何玩家都可以分享房间链接
    */
   onShareAppMessage() {
     const roomInfo = this.data.roomInfo
+    const currentUser = this.data.currentUser
+
+    console.log('📤 用户分享房间，房间号:', roomInfo.code, '分享者:', currentUser?.nickname)
+
     return {
-      title: `快来加入我的麻将局！房间号：${roomInfo.code}`,
+      title: `${currentUser?.nickname} 邀请你加入麻将局`,
       path: `/pages/index/index?roomCode=${roomInfo.code}`,
-      imageUrl: this.data.qrCodeImage || '/static/logo.png'  // 使用小程序码作为分享图片
+      imageUrl: this.data.qrCodeImage || '/static/logo.png'
     }
   },
 
@@ -163,6 +228,17 @@ Page({
     realtimeService.watchRoom(roomId, {
       onRoomUpdate: (updatedRoomInfo: any) => {
         console.log('🔄 房间数据更新', updatedRoomInfo)
+
+        // 检测游戏是否结束（状态从非finished变为finished）
+        const oldStatus = this.data.roomInfo.status
+        const newStatus = updatedRoomInfo.status
+        
+        if (oldStatus !== 'finished' && newStatus === 'finished') {
+          // 游戏已结束，触发自动跳转到结算页
+          console.log('🏁 检测到游戏结束，准备跳转到结算页')
+          this.handleGameFinished(updatedRoomInfo)
+          return  // 不再更新页面数据，直接跳转
+        }
 
         // 更新房间信息
         this.setData({
@@ -236,11 +312,27 @@ Page({
     // 是否可以游戏
     const canPlayGame = playersWithTempUrl.length === 4 && this.data.roomInfo.status === 'playing'
 
+    // 保存旧分数，用于滚动动画
+    const oldPlayers = this.data.players
+
     this.setData({
       players: playersWithTempUrl,  // 使用转换后的玩家数据
       reversedLog,
       otherPlayers,
       canPlayGame
+    }, () => {
+      // setData回调：为每个分数发生变化的玩家执行滚动动画
+      playersWithTempUrl.forEach((player: any, index: number) => {
+        if (oldPlayers[index] && oldPlayers[index].score !== player.score) {
+          animateScoreChange(
+            this,
+            `players[${index}].score`,
+            oldPlayers[index].score,
+            player.score,
+            1000
+          )
+        }
+      })
     })
   },
 
@@ -249,14 +341,31 @@ Page({
    * 云存储的 fileID 需要转换为临时URL才能被其他用户访问
    */
   async convertPlayerAvatars(players: any[]) {
-    // 收集所有需要转换的云存储 fileID
+    // 收集所有需要转换的云存储 fileID（排除无效路径）
     const fileIds = players
       .map(p => p.avatar)
-      .filter(avatar => avatar && avatar.startsWith('cloud://'))
+      .filter(avatar => {
+        // 排除：空值、非云存储路径、无效的默认头像路径
+        if (!avatar || !avatar.startsWith('cloud://')) {
+          return false
+        }
+        // 排除旧版本的无效默认头像
+        if (avatar === 'cloud://default-avatar.png') {
+          console.warn('⚠️ 发现无效的默认头像路径，将使用本地默认头像')
+          return false
+        }
+        return true
+      })
     
-    // 如果没有云存储头像，直接返回
+    // 如果没有有效的云存储头像，直接返回（使用默认头像）
     if (fileIds.length === 0) {
-      return players
+      return players.map(player => ({
+        ...player,
+        // 处理无效的云存储路径
+        avatar: player.avatar && player.avatar.startsWith('cloud://') && player.avatar !== 'cloud://default-avatar.png'
+          ? player.avatar
+          : '/static/logo.png'
+      }))
     }
 
     try {
@@ -270,18 +379,44 @@ Page({
       res.fileList.forEach((item: any) => {
         if (item.tempFileURL) {
           urlMap[item.fileID] = item.tempFileURL
+        } else {
+          console.warn('⚠️ 转换失败:', item.fileID, item.errMsg)
         }
       })
 
       // 替换玩家头像
-      return players.map(player => ({
-        ...player,
-        avatar: urlMap[player.avatar] || player.avatar
-      }))
+      return players.map(player => {
+        // 处理无效的默认头像路径
+        if (player.avatar === 'cloud://default-avatar.png' || !player.avatar) {
+          return {
+            ...player,
+            avatar: '/static/logo.png'
+          }
+        }
+        
+        // 如果是云存储路径且转换成功，使用临时URL；否则使用默认头像
+        if (player.avatar.startsWith('cloud://')) {
+          return {
+            ...player,
+            avatar: urlMap[player.avatar] || '/static/logo.png'
+          }
+        }
+        
+        // 本地路径直接使用
+        return {
+          ...player,
+          avatar: player.avatar
+        }
+      })
     } catch (err) {
       console.error('⚠️ 转换头像链接失败:', err)
-      // 转换失败时返回原数据
-      return players
+      // 转换失败时使用默认头像
+      return players.map(player => ({
+        ...player,
+        avatar: player.avatar && !player.avatar.startsWith('cloud://') 
+          ? player.avatar 
+          : '/static/logo.png'
+      }))
     }
   },
 
@@ -350,8 +485,9 @@ Page({
 
   /**
    * 打开编辑玩家信息面板
+   * 需要将云存储 fileID 转换为临时 URL 才能正常显示
    */
-  openEditPanel() {
+  async openEditPanel() {
     const currentUser = this.data.currentUser
     if (!currentUser) {
       wx.showToast({
@@ -361,11 +497,28 @@ Page({
       return
     }
     
+    // 转换头像（如果是云存储 fileID，需要转换成临时 URL）
+    let avatarUrl = currentUser.avatar || '/static/logo.png'
+    if (avatarUrl.startsWith('cloud://')) {
+      try {
+        const res = await wx.cloud.getTempFileURL({
+          fileList: [avatarUrl]
+        })
+        if (res.fileList && res.fileList[0] && res.fileList[0].tempFileURL) {
+          avatarUrl = res.fileList[0].tempFileURL
+        }
+      } catch (err) {
+        console.error('⚠️ 转换头像链接失败:', err)
+        // 转换失败时使用默认头像
+        avatarUrl = '/static/logo.png'
+      }
+    }
+    
     // 预填充当前用户信息
     this.setData({
       showEditPanel: true,
       editNickname: currentUser.nickname || '麻将玩家',
-      editAvatar: currentUser.avatar || '/static/logo.png'
+      editAvatar: avatarUrl  // 使用转换后的 URL
     })
   },
 
@@ -376,7 +529,8 @@ Page({
     this.setData({
       showEditPanel: false,
       editNickname: '',
-      editAvatar: ''
+      editAvatar: '',
+      editAvatarFileId: ''
     })
   },
 
@@ -395,10 +549,15 @@ Page({
    * 微信头像选择回调
    * 从 button open-type="chooseAvatar" 的事件中获取头像
    * 微信原生API会弹出选择界面，用户可以选择：微信头像、相册、拍照
+   * 
+   * 流程：
+   * 1. 上传文件到云存储
+   * 2. 调用云函数更新数据库（用户信息 + 房间信息）
+   * 3. 转换为临时 URL 用于预览
    */
   async onChooseWechatAvatar(e: any) {
     const { avatarUrl } = e.detail
-    console.log('选择头像:', avatarUrl)
+    console.log('📸 选择头像:', avatarUrl)
     
     if (!avatarUrl) {
       wx.showToast({
@@ -415,23 +574,49 @@ Page({
         mask: true
       })
       
+      // 1. 上传文件到云存储
       // avatarUrl 是临时文件路径（wxfile://...），可以直接上传
-      // 生成云存储路径
       const cloudPath = `avatars/${Date.now()}-${Math.random().toString(36).substr(2, 9)}.jpg`
-      
-      // 直接上传到云存储
       const uploadRes = await wx.cloud.uploadFile({
         cloudPath,
-        filePath: avatarUrl  // 直接使用 avatarUrl
+        filePath: avatarUrl
+      })
+      
+      console.log('✅ 文件上传成功:', uploadRes.fileID)
+      
+      // 2. 调用云函数更新数据库（用户信息 + 房间信息）
+      // 这样可以确保数据库中的数据立即更新，其他用户也能立即看到
+      try {
+        await cloudService.call('user-uploadAvatar', {
+          fileID: uploadRes.fileID,
+          roomId: this.data.roomInfo._id  // 传入房间ID，同步更新房间玩家信息
+        })
+        console.log('✅ 数据库更新成功')
+      } catch (dbErr: any) {
+        // 数据库更新失败不影响本地预览，但需要记录错误
+        console.error('⚠️ 数据库更新失败:', dbErr)
+        wx.showToast({
+          title: '同步失败，请稍后重试',
+          icon: 'none',
+          duration: 2000
+        })
+      }
+      
+      // 3. 转换为临时 URL 用于预览显示
+      const tempRes = await wx.cloud.getTempFileURL({
+        fileList: [uploadRes.fileID]
       })
       
       wx.hideLoading()
       
-      console.log('✅ 头像上传成功:', uploadRes.fileID)
+      const tempUrl = tempRes.fileList[0].tempFileURL
       
-      // 更新预览
+      // 4. 更新预览界面
+      // editAvatar: 临时 URL，用于显示
+      // editAvatarFileId: 云存储 fileID，用于保存
       this.setData({
-        editAvatar: uploadRes.fileID
+        editAvatar: tempUrl,
+        editAvatarFileId: uploadRes.fileID
       })
       
       wx.showToast({
@@ -439,6 +624,7 @@ Page({
         icon: 'success',
         duration: 1500
       })
+      
     } catch (err: any) {
       wx.hideLoading()
       console.error('❌ 上传头像失败:', err)
@@ -455,7 +641,7 @@ Page({
    * 调用云函数更新用户信息和房间信息
    */
   async savePlayerInfo() {
-    const { editNickname, editAvatar, currentUser, roomInfo } = this.data
+    const { editNickname, editAvatar, editAvatarFileId, roomInfo, currentUser } = this.data
     
     // 验证昵称
     if (!editNickname || editNickname.trim() === '') {
@@ -474,12 +660,25 @@ Page({
     })
     
     try {
-      // 调用云函数更新信息（直接保存 fileID）
+      // 确定要保存的头像：
+      // 1. 如果上传了新头像，使用 editAvatarFileId（云存储 fileID）
+      // 2. 如果没有上传新头像，使用原始的 currentUser.avatar
+      // 3. 注意：editAvatar 可能是临时 URL，不能直接保存！
+      let avatarToSave = currentUser?.avatar || '/static/logo.png'
+      if (editAvatarFileId) {
+        // 用户上传了新头像，使用新的 fileID
+        avatarToSave = editAvatarFileId
+      } else if (editAvatar && editAvatar.startsWith('cloud://')) {
+        // editAvatar 本身就是 fileID（未更换头像的情况）
+        avatarToSave = editAvatar
+      }
+      
+      // 调用云函数更新信息（保存云存储 fileID）
       const res = await wx.cloud.callFunction({
         name: 'user-update',
         data: {
           nickname: editNickname.trim(),
-          avatar: editAvatar,  // 保存云存储 fileID
+          avatar: avatarToSave,  // 保存云存储 fileID，不是临时 URL！
           roomId: roomInfo._id  // 传入房间ID，云函数会同步更新房间信息
         }
       })
@@ -619,8 +818,18 @@ Page({
       return h
     })
 
+    // 同时更新基础番型和进阶番型
+    const basicHandTypes = handTypes.filter((h: any) => 
+      ['平胡', '抢杠胡', '杠上开花', '碰碰胡', '混一色'].includes(h.name)
+    )
+    const advancedHandTypes = handTypes.filter((h: any) => 
+      !['平胡', '抢杠胡', '杠上开花', '碰碰胡', '混一色'].includes(h.name)
+    )
+
     this.setData({
-      handTypes
+      handTypes,
+      basicHandTypes,
+      advancedHandTypes
     })
 
     this.calculateTotalScore()
@@ -680,7 +889,8 @@ Page({
       wx.showLoading({ title: '提交中...' })
 
       // 3. 调用云函数提交胡牌
-      const res = await cloudService.call('game-submitWin', {
+      // cloudService.call 成功时只返回 data 部分，失败会直接抛异常
+      await cloudService.call('game-submitWin', {
         roomId: roomInfo._id,
         winType: winType,  // 胡牌类型：'自摸' 或 '接炮'
         selectedPlayer: winType === '接炮' ? selectedLoser : null,  // 放炮玩家ID（仅接炮时需要）
@@ -688,8 +898,7 @@ Page({
         horseCount: horseCount  // 中马数
       })
 
-      // cloudService.call 成功时只返回 data 部分，失败会直接抛异常
-      // 所以能执行到这里说明已经成功了
+      // 能执行到这里说明已经成功了
       wx.hideLoading()
 
       wx.showToast({
@@ -807,13 +1016,13 @@ Page({
       wx.showLoading({ title: '提交中...' })
 
       // 3. 调用云函数提交杠牌
-      const res = await cloudService.call('game-submitGang', {
+      // cloudService.call 成功时只返回 data 部分，失败会直接抛异常
+      await cloudService.call('game-submitGang', {
         roomId: roomInfo._id,
         gangType: gangType,
         targetPlayer: gangType === '明杠' ? gangTarget : null  // 明杠时需要指定被杠玩家
       })
 
-      // cloudService.call 成功时只返回 data 部分，失败会直接抛异常
       wx.hideLoading()
 
       wx.showToast({
@@ -859,40 +1068,162 @@ Page({
   },
 
   /**
-   * 执行结束游戏
+   * 执行结束游戏（房主专用）
+   * 职责：调用云函数更新房间状态为 finished
+   * 跳转逻辑：所有玩家（包括房主）都通过实时监听 handleGameFinished() 统一跳转
    */
   async doEndGame() {
-    const { roomInfo } = this.data
+    const { roomInfo, currentUser } = this.data
 
     try {
-      wx.showLoading({ title: '结束中...' })
+      // 1. 前置检查：验证房主身份
+      if (!currentUser || !currentUser.openid) {
+        wx.showToast({
+          title: '用户信息异常',
+          icon: 'none'
+        })
+        console.error('❌ currentUser 为空或缺少 openid', currentUser)
+        return
+      }
 
-      // 调用云函数结束游戏
-      const res = await cloudService.call('game-end', {
+      if (roomInfo.ownerId !== currentUser.openid) {
+        wx.showToast({
+          title: '只有房主可以结束游戏',
+          icon: 'none',
+          duration: 2000
+        })
+        console.warn('⚠️ 非房主尝试结束游戏', {
+          currentUserId: currentUser.openid,
+          ownerId: roomInfo.ownerId
+        })
+        return
+      }
+
+      // 2. 显示加载提示
+      wx.showLoading({ title: '结束中...', mask: true })
+
+      console.log('🏁 房主：开始结束游戏', {
+        roomId: roomInfo._id,
+        roomCode: roomInfo.code,
+        ownerId: roomInfo.ownerId,
+        playersCount: this.data.players.length,
+        logCount: this.data.gameLog.length
+      })
+
+      // 3. 调用云函数结束游戏
+      // 云函数会更新房间状态为 finished，触发所有人（包括房主）的实时监听
+      await cloudService.call('game-end', {
         roomId: roomInfo._id
       })
 
-      // cloudService.call 成功时只返回 data 部分，失败会直接抛异常
+      console.log('✅ 房主：云函数调用成功，等待实时监听触发跳转...')
+      
+      // 注意：这里不做任何跳转操作！
+      // 房主的实时监听会收到状态变化通知，自动调用 handleGameFinished() 跳转
+      // 这样所有玩家（包括房主）都通过统一的跳转逻辑处理，避免冲突
+
       wx.hideLoading()
-
-      // 关闭实时监听
-      realtimeService.close()
-
-      // 保存最终数据到本地存储
-      wx.setStorageSync('finalPlayers', this.data.players)
-      wx.setStorageSync('finalGameLog', this.data.gameLog)
-
-      // 跳转到结算页
-      wx.redirectTo({
-        url: '/pages/settlement/settlement'
-      })
 
     } catch (err: any) {
       wx.hideLoading()
-      console.error('❌ 结束游戏失败', err)
+      console.error('❌ 房主：结束游戏失败', err)
+      
+      // 显示详细的错误信息
+      const errorMsg = err.message || err.errMsg || '结束失败，请重试'
+      wx.showModal({
+        title: '结束游戏失败',
+        content: errorMsg,
+        showCancel: false,
+        confirmText: '知道了'
+      })
+    }
+  },
+
+  /**
+   * 处理游戏结束（所有玩家统一跳转逻辑）
+   * 当实时监听检测到房间状态变为finished时调用
+   * 所有玩家（包括房主）都通过此方法跳转到结算页
+   * @param updatedRoomInfo 更新后的房间信息
+   */
+  async handleGameFinished(updatedRoomInfo: any) {
+    console.log('🎊 游戏已结束，准备跳转到结算页', {
+      roomId: updatedRoomInfo._id,
+      roomCode: updatedRoomInfo.code,
+      playersCount: updatedRoomInfo.players?.length || 0,
+      logCount: updatedRoomInfo.gameLog?.length || 0
+    })
+
+    try {
+      // 1. 关闭实时监听
+      realtimeService.close()
+      console.log('🔌 实时监听已关闭')
+
+      // 2. 准备结算数据（转换字段名：name -> nickname，确保结算页能正确显示）
+      const finalPlayers = (updatedRoomInfo.players || []).map((p: any) => ({
+        ...p,
+        nickname: p.name || p.nickname || '玩家',  // 兼容两种字段名
+        name: p.name || p.nickname || '玩家'       // 保留原字段
+      }))
+
+      // 3. 保存最终数据到本地存储
+      try {
+        wx.setStorageSync('finalPlayers', finalPlayers)
+        wx.setStorageSync('finalGameLog', updatedRoomInfo.gameLog || [])
+        console.log('💾 数据已保存到本地存储', {
+          playersCount: finalPlayers.length,
+          logCount: (updatedRoomInfo.gameLog || []).length
+        })
+      } catch (storageErr: any) {
+        console.error('❌ 保存数据到本地存储失败', storageErr)
+        wx.showToast({
+          title: '数据保存失败',
+          icon: 'none'
+        })
+        return
+      }
+
+      // 4. 显示提示并跳转到结算页
       wx.showToast({
-        title: err.message || '结束失败',
-        icon: 'none'
+        title: '房主已结束游戏',
+        icon: 'success',
+        duration: 1500
+      })
+
+      // 延迟500ms后跳转，让提示有时间显示
+      setTimeout(() => {
+        console.log('🚀 准备跳转到结算页')
+        wx.redirectTo({
+          url: '/pages/settlement/settlement',
+          success: () => {
+            console.log('✅ 成功跳转到结算页')
+          },
+          fail: (err) => {
+            console.error('❌ 跳转失败', err)
+            wx.showModal({
+              title: '跳转失败',
+              content: '无法打开结算页面，请返回首页重试',
+              showCancel: false,
+              confirmText: '返回首页',
+              success: () => {
+                wx.reLaunch({ url: '/pages/index/index' })
+              }
+            })
+          }
+        })
+      }, 500)
+
+    } catch (err: any) {
+      console.error('❌ 处理游戏结束失败', err)
+      
+      // 显示错误信息
+      wx.showModal({
+        title: '游戏结束处理失败',
+        content: err.message || '无法跳转到结算页，请返回首页重试',
+        showCancel: false,
+        confirmText: '返回首页',
+        success: () => {
+          wx.reLaunch({ url: '/pages/index/index' })
+        }
       })
     }
   },
@@ -1001,13 +1332,20 @@ Page({
     } catch (err: any) {
       wx.hideLoading()
       console.error('❌ 生成小程序码失败:', err)
-      
-      // 生成失败时（如在开发者工具模拟器中），仍然显示分享悬浮窗（不显示二维码）
-      // 这样在模拟器中也能测试分享功能，只是看不到小程序码
-      console.log('⚠️ 降级方案：显示无二维码的分享窗口（适用于模拟器环境）')
-      this.setData({
-        qrCodeImage: '',
-        showShareModal: true
+
+      // 显示友好提示
+      wx.showModal({
+        title: '二维码生成失败',
+        content: '可以使用"转发给朋友"功能分享房间链接，或让朋友手动输入房间号加入',
+        showCancel: false,
+        confirmText: '知道了',
+        success: () => {
+          // 仍然显示分享悬浮窗（不显示二维码）
+          this.setData({
+            qrCodeImage: '',
+            showShareModal: true
+          })
+        }
       })
     }
   },

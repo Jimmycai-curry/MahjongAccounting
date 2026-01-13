@@ -3,7 +3,7 @@
 
 import cloudService from '../../utils/cloud'
 import realtimeService from '../../utils/realtime'
-import calculator from '../../utils/calculator'
+import * as calculator from '../../utils/calculator'
 import store from '../../store/index'
 
 Page({
@@ -20,26 +20,38 @@ Page({
    */
   onLoad(options: any) {
     console.log('📄 首页加载', options)
-    
+
     // 检查是否通过分享链接进入（带 roomCode 参数）
     if (options.roomCode) {
+      console.log('🔗 通过分享链接进入，房间号:', options.roomCode)
       this.handleShareEnter(options.roomCode)
       return
     }
-    
+
     // 检查是否通过扫描小程序码进入（带 scene 参数）
     if (options.scene) {
-      // scene 参数是经过 encodeURIComponent 编码的，需要先解码
-      const scene = decodeURIComponent(options.scene)
-      console.log('📱 扫描小程序码进入，scene:', scene)
-      
-      // 解析 scene 参数（格式：code=123456）
-      const roomCode = this.parseQRCodeResult(scene)
-      if (roomCode) {
-        this.handleShareEnter(roomCode)
-      } else {
+      try {
+        // scene 参数是经过 encodeURIComponent 编码的，需要先解码
+        const scene = decodeURIComponent(options.scene)
+        console.log('📱 扫描小程序码进入，scene:', scene)
+
+        // 解析 scene 参数（格式：code=123456）
+        const roomCode = this.parseQRCodeResult(scene)
+        if (roomCode) {
+          console.log('✅ 解析到房间号:', roomCode)
+          this.handleShareEnter(roomCode)
+        } else {
+          console.error('❌ 无法解析房间号，scene:', scene)
+          wx.showToast({
+            title: '无效的小程序码',
+            icon: 'none',
+            duration: 2000
+          })
+        }
+      } catch (err) {
+        console.error('❌ 解析场景值失败:', err)
         wx.showToast({
-          title: '无效的小程序码',
+          title: '小程序码解析失败',
           icon: 'none',
           duration: 2000
         })
@@ -232,14 +244,18 @@ Page({
    * 检查用户登录状态
    */
   checkUserLogin(): boolean {
-    // 断言：验证 store 状态一致性
+    // 验证 store 状态一致性（开发环境检查）
     const userInfo = store.getUserInfo()
     const isLoggedIn = store.isLoggedIn
-    console.assert(
-      (userInfo !== null) === isLoggedIn,
-      '❌ 断言失败：用户信息存在性与登录状态不一致',
-      { userInfo, isLoggedIn }
-    )
+    
+    // 检查状态一致性：用户信息存在性必须与登录状态一致
+    if ((userInfo !== null) !== isLoggedIn) {
+      console.error('❌ 状态不一致：用户信息存在性与登录状态不匹配', {
+        userInfo,
+        isLoggedIn,
+        userInfoExists: userInfo !== null
+      })
+    }
     
     if (!isLoggedIn) {
       wx.showToast({
@@ -265,16 +281,18 @@ Page({
       }
     }
 
-    // 格式 2: URL 参数
+    // 格式 2: URL 参数（使用正则表达式提取，兼容小程序环境）
     try {
-      const url = new URL(qrCodeContent)
-      const roomCode = url.searchParams.get('code')
-
-      if (roomCode && calculator.isValidRoomCode(roomCode)) {
-        return roomCode
+      // 匹配 URL 中的 code 参数（支持 ?code=xxx 或 &code=xxx）
+      const match = qrCodeContent.match(/[?&]code=(\d{6})/)
+      if (match && match[1]) {
+        const roomCode = match[1]
+        if (calculator.isValidRoomCode(roomCode)) {
+          return roomCode
+        }
       }
     } catch (e) {
-      // 不是有效的 URL，继续尝试其他格式
+      // 解析失败，继续尝试其他格式
     }
 
     // 格式 3: 纯数字

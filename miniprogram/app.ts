@@ -37,14 +37,15 @@ App<IAppOption>({
       })
     }
     
-    // ==================== 自动登录 ====================
-    this.autoLogin()
+  // ==================== 自动登录 ====================
+  this.autoLogin()
     
     // 展示本地存储能力（用于调试）
     const logs = wx.getStorageSync('logs') || []
     logs.unshift(Date.now())
     wx.setStorageSync('logs', logs)
   },
+
   
   /**
    * 自动登录
@@ -59,9 +60,13 @@ App<IAppOption>({
         store.setUserInfo(cachedUserInfo)
         console.log('✅ 从缓存加载用户信息:', cachedUserInfo.nickname)
         
-        // 断言：验证 store 状态一致性
-        console.assert(store.isLoggedIn, '❌ 断言失败：从缓存加载后应该处于登录状态')
-        console.assert(store.getUserInfo() !== null, '❌ 断言失败：用户信息不应为空')
+        // 验证 store 状态一致性（开发环境检查）
+        if (!store.isLoggedIn) {
+          console.error('❌ 状态不一致：从缓存加载后应该处于登录状态')
+        }
+        if (store.getUserInfo() === null) {
+          console.error('❌ 状态不一致：用户信息不应为空')
+        }
       }
       
       // 调用云函数进行登录
@@ -79,9 +84,16 @@ App<IAppOption>({
         wx.setStorageSync('userInfo', userInfo)
         console.log('✅ 自动登录成功:', userInfo.nickname)
         
-        // 断言：验证 store 状态一致性
-        console.assert(store.isLoggedIn, '❌ 断言失败：登录成功后应该处于登录状态')
-        console.assert(store.getUserInfo()?.openid === userInfo.openid, '❌ 断言失败：store 中的 openid 应该与登录返回的一致')
+        // 验证 store 状态一致性（开发环境检查）
+        if (!store.isLoggedIn) {
+          console.error('❌ 状态不一致：登录成功后应该处于登录状态')
+        }
+        if (store.getUserInfo()?.openid !== userInfo.openid) {
+          console.error('❌ 状态不一致：store 中的 openid 应该与登录返回的一致', {
+            storeOpenid: store.getUserInfo()?.openid,
+            loginOpenid: userInfo.openid
+          })
+        }
       } else {
         console.warn('⚠️ 登录失败:', res.result)
       }

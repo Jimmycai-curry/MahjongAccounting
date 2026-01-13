@@ -6,11 +6,18 @@
 /* ==================== 全局变量定义 ==================== */
 page {
   /* 麻将主题色 */
-  --mahjong-gold: #D4AF37;        /* 金色 - 主色调 */
-  --mahjong-brown: #5D4037;       /* 棕色 - 麻将桌颜色 */
-  --mahjong-light: #F5F5DC;       /* 米色 - 背景色 */
-  --mahjong-green: #4CAF50;       /* 绿色 - 成功提示 */
-  --mahjong-red: #F44336;         /* 红色 - 警告提示 */
+  --mahjong-gold: #FFC107;        /* 明亮金 - 胜利/强调 */
+  --mahjong-gold-light: #FFD54F;  /* 浅金 - 渐变亮部 */
+  --mahjong-gold-dark: #FFB300;   /* 深金 - 渐变暗部 */
+  
+  --mahjong-table-green: #0A5C36; /* 牌桌绿 - 沉浸背景 */
+  --mahjong-felt-green: #1B813E;  /* 绒布绿 - 交互元素 */
+  --mahjong-dark-green: #063821;  /* 深绿 - 阴影/文字 */
+  
+  --mahjong-brown: #5D4037;       /* 棕色 - 文字/边框 */
+  --mahjong-light: #F5F5DC;       /* 米色 - 辅助背景 */
+  --mahjong-green: #4CAF50;       /* 成功提示 */
+  --mahjong-red: #F44336;         /* 警告/删除 */
   
   /* 中性色 */
   --color-text-primary: #333333;
@@ -46,9 +53,12 @@ page {
   --font-xl: 48rpx;
   --font-xxl: 60rpx;
   
-  /* 设置全局字体 */
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Helvetica Neue', Arial, sans-serif;
+  /* 设置全局字体 - 使用微信内置的优质中文字体 */
+  font-family: -apple-system-font, "PingFang SC", "Noto Sans SC", "Helvetica Neue", Helvetica, sans-serif;
   background-color: var(--color-background-secondary);
+  /* 优化文本渲染 */
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
 }
 
 /* ==================== 通用布局类 ==================== */
@@ -172,9 +182,67 @@ page {
 }
 
 /* ==================== 通用按钮增强 ==================== */
+
+/* 全局button基础样式 */
+button {
+  border: none;
+  outline: none;
+  transition: all 0.2s ease;
+}
+
+button::after {
+  border: none;
+}
+
+/* 主按钮 - 金色渐变质感 */
+.btn-primary {
+  background: linear-gradient(135deg, #FFD54F 0%, #FFC107 50%, #FFB300 100%);
+  color: #5D4037;
+  font-size: 36rpx;
+  font-weight: bold;
+  border-radius: 30rpx;
+  box-shadow: 0 6rpx 20rpx rgba(255, 193, 7, 0.4), 0 2rpx 8rpx rgba(255, 193, 7, 0.2);
+  /* 添加内阴影增强立体感 */
+  position: relative;
+  overflow: hidden;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* 按钮按下效果增强 */
+.btn-primary:active {
+  transform: translateY(2rpx) scale(0.98);
+  box-shadow: 0 2rpx 8rpx rgba(255, 193, 7, 0.3), 0 1rpx 4rpx rgba(255, 193, 7, 0.2);
+}
+
+/* 次按钮 - 灰色立体质感 */
+.btn-secondary {
+  background: linear-gradient(135deg, #f5f5f5 0%, #e8e8e8 100%);
+  color: #666666;
+  font-size: 32rpx;
+  font-weight: bold;
+  border-radius: 30rpx;
+  box-shadow: 0 4rpx 12rpx rgba(0, 0, 0, 0.08);
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.btn-secondary:active {
+  transform: translateY(2rpx) scale(0.98);
+  box-shadow: 0 2rpx 6rpx rgba(0, 0, 0, 0.1);
+}
+
+/* 危险按钮 - 红色(仅用于删除/结束等操作) */
+.btn-danger {
+  background-color: #f44336;
+  color: #ffffff;
+  font-size: 32rpx;
+  font-weight: bold;
+  border-radius: 30rpx;
+}
+
+/* 按钮按下效果 - 统一的交互反馈 */
 .btn-hover {
-  opacity: 0.8;
-  transform: scale(0.98);
+  opacity: 0.9;
+  transform: translateY(2rpx) scale(0.98);
 }
 
 /* ==================== 通用分隔线 ==================== */
@@ -233,6 +301,7 @@ page {
 }
 
 /* ==================== 动画类 ==================== */
+/* 淡入动画 */
 @keyframes fadeIn {
   from {
     opacity: 0;
@@ -242,6 +311,7 @@ page {
   }
 }
 
+/* 滑入动画 */
 @keyframes slideUp {
   from {
     transform: translateY(100rpx);
@@ -253,12 +323,77 @@ page {
   }
 }
 
+/* 弹簧缩放动画 */
+@keyframes scaleSpring {
+  0% {
+    transform: scale(0.8);
+    opacity: 0;
+  }
+  50% {
+    transform: scale(1.05);
+  }
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+/* 脉冲动画（用于强调） */
+@keyframes pulse {
+  0%, 100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  50% {
+    transform: scale(1.05);
+    opacity: 0.9;
+  }
+}
+
+/* 数字滚动动画 */
+@keyframes numberRoll {
+  0% {
+    transform: translateY(-50rpx);
+    opacity: 0;
+  }
+  50% {
+    transform: translateY(10rpx);
+  }
+  100% {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+/* 光晕闪烁动画 */
+@keyframes glow {
+  0%, 100% {
+    box-shadow: 0 0 20rpx rgba(255, 193, 7, 0.4);
+  }
+  50% {
+    box-shadow: 0 0 40rpx rgba(255, 193, 7, 0.8);
+  }
+}
+
+/* 应用动画类 */
 .fade-in {
-  animation: fadeIn 0.3s ease-in-out;
+  animation: fadeIn 0.4s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 .slide-up {
-  animation: slideUp 0.3s ease-in-out;
+  animation: slideUp 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.scale-spring {
+  animation: scaleSpring 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.pulse {
+  animation: pulse 2s ease-in-out infinite;
+}
+
+.number-roll {
+  animation: numberRoll 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
 /* ==================== 安全区域适配 ==================== */

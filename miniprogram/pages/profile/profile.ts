@@ -2,6 +2,7 @@
 // 功能：显示用户信息、统计数据、快捷菜单
 
 import store from '../../store/index'
+import cloudService from '../../utils/cloud'
 
 Page({
   /**
@@ -22,6 +23,11 @@ Page({
    */
   onLoad() {
     console.log('📄 个人中心页面加载')
+    
+    // 检查是否已解锁高级统计
+    const advancedStatsUnlocked = wx.getStorageSync('advancedStatsUnlocked') || false
+    this.setData({ advancedStatsUnlocked })
+    
     this.loadUserInfo()
     this.loadUserStats()
   },
@@ -41,12 +47,14 @@ Page({
     const userInfo = store.getUserInfo()
     console.log('👤 用户信息:', userInfo)
 
-    // 断言：验证 store 状态一致性
-    console.assert(
-      (userInfo !== null) === store.isLoggedIn,
-      '❌ 断言失败：用户信息与登录状态不一致',
-      { userInfo, isLoggedIn: store.isLoggedIn }
-    )
+    // 验证 store 状态一致性（开发环境检查）
+    if ((userInfo !== null) !== store.isLoggedIn) {
+      console.error('❌ 状态不一致：用户信息与登录状态不匹配', {
+        userInfo,
+        isLoggedIn: store.isLoggedIn,
+        userInfoExists: userInfo !== null
+      })
+    }
 
     if (userInfo) {
       this.setData({
@@ -67,19 +75,19 @@ Page({
 
   /**
    * 加载用户统计数据
-   * TODO: 后续可以从云函数或数据库加载真实统计数据
+   * 调用云函数获取用户统计
    */
   async loadUserStats() {
     try {
-      // TODO: 调用云函数获取用户统计
-      // const res = await cloudService.call('user-stats', {})
-      
-      // 目前使用模拟数据
+      // 调用云函数获取用户统计
+      const res = await cloudService.call('user-stats', {})
+
+      // 使用云函数返回的真实数据
       const stats = {
-        totalGames: 0,
-        winRate: '0%',
-        totalScore: 0,
-        maxWinScore: 0
+        totalGames: res.totalGames || 0,
+        winRate: res.winRate || '0%',
+        totalScore: res.totalScore || 0,
+        maxWinScore: res.maxWinScore || 0
       }
 
       this.setData({
@@ -90,6 +98,14 @@ Page({
     } catch (err: any) {
       console.error('❌ 加载统计数据失败', err)
       // 失败时使用默认值，不影响页面展示
+      this.setData({
+        stats: {
+          totalGames: 0,
+          winRate: '0%',
+          totalScore: 0,
+          maxWinScore: 0
+        }
+      })
     }
   },
 

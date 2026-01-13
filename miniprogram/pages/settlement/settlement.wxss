@@ -2,8 +2,15 @@
 
 .settlement-container {
   min-height: 100vh;
-  background: linear-gradient(to bottom, #F5F5DC, #ffffff);
+  /* 增强庆祝氛围的渐变背景 */
+  background: linear-gradient(135deg, #FFF9E6 0%, #FFF3CC 30%, #FFECB3 60%, #FFE082 100%);
+  /* 添加微妙的光芒效果 */
+  background-image: 
+    radial-gradient(circle at 50% 20%, rgba(255, 193, 7, 0.1) 0%, transparent 50%),
+    radial-gradient(circle at 20% 80%, rgba(255, 215, 0, 0.08) 0%, transparent 40%);
   padding: 60rpx 40rpx;
+  /* 页面入场动画 */
+  animation: fadeIn 0.6s ease-in-out;
 }
 
 /* ========== 标题区域 ========== */
@@ -31,20 +38,104 @@
   margin-bottom: 60rpx;
 }
 
+/* 排名卡片 - 依次飞入动画 */
 .ranking-item {
   display: flex;
   align-items: center;
   padding: 30rpx;
   background-color: #ffffff;
   border-radius: 20rpx;
-  box-shadow: 0 4rpx 12rpx rgba(0, 0, 0, 0.04);
+  box-shadow: 0 4rpx 12rpx rgba(0, 0, 0, 0.06);
   margin-bottom: 20rpx;
+  /* 添加飞入动画 */
+  animation: slideInRight 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) both;
 }
 
-/* 赢家高光 */
+/* 从右侧飞入 */
+@keyframes slideInRight {
+  from {
+    transform: translateX(100rpx);
+    opacity: 0;
+  }
+  to {
+    transform: translateX(0);
+    opacity: 1;
+  }
+}
+
+/* 依次延迟飞入效果 - 通过nth-child实现 */
+.rankings .ranking-item:nth-child(1) {
+  animation-delay: 0.1s;
+}
+.rankings .ranking-item:nth-child(2) {
+  animation-delay: 0.2s;
+}
+.rankings .ranking-item:nth-child(3) {
+  animation-delay: 0.3s;
+}
+.rankings .ranking-item:nth-child(4) {
+  animation-delay: 0.4s;
+}
+
+/* 赢家高光 - 金色光晕效果 */
 .ranking-item.winner {
-  background: linear-gradient(135deg, #fff9e6 0%, #fff5cc 100%);
+  background: linear-gradient(135deg, #FFF9E6 0%, #FFF3CC 50%, #FFECB3 100%);
   border: 4rpx solid #FFC107;
+  /* 强烈的金色光晕 */
+  box-shadow: 
+    0 0 30rpx rgba(255, 193, 7, 0.6),
+    0 8rpx 30rpx rgba(255, 193, 7, 0.4),
+    0 4rpx 15rpx rgba(255, 193, 7, 0.3),
+    inset 0 2rpx 8rpx rgba(255, 255, 255, 0.5);
+  /* 脉冲光晕动画 */
+  animation: winnerGlow 2s ease-in-out infinite;
+  position: relative;
+  overflow: hidden;
+}
+
+/* 赢家卡片脉冲光晕动画 */
+@keyframes winnerGlow {
+  0%, 100% {
+    box-shadow: 
+      0 0 30rpx rgba(255, 193, 7, 0.6),
+      0 8rpx 30rpx rgba(255, 193, 7, 0.4),
+      0 4rpx 15rpx rgba(255, 193, 7, 0.3),
+      inset 0 2rpx 8rpx rgba(255, 255, 255, 0.5);
+  }
+  50% {
+    box-shadow: 
+      0 0 50rpx rgba(255, 193, 7, 0.8),
+      0 12rpx 40rpx rgba(255, 193, 7, 0.5),
+      0 6rpx 20rpx rgba(255, 193, 7, 0.4),
+      inset 0 2rpx 12rpx rgba(255, 255, 255, 0.6);
+  }
+}
+
+/* 赢家卡片闪光效果 */
+.ranking-item.winner::before {
+  content: '';
+  position: absolute;
+  top: -50%;
+  left: -50%;
+  width: 200%;
+  height: 200%;
+  background: linear-gradient(
+    45deg,
+    transparent 30%,
+    rgba(255, 255, 255, 0.3) 50%,
+    transparent 70%
+  );
+  animation: shine 3s ease-in-out infinite;
+}
+
+/* 闪光扫过动画 */
+@keyframes shine {
+  0% {
+    transform: translateX(-100%) translateY(-100%) rotate(45deg);
+  }
+  100% {
+    transform: translateX(100%) translateY(100%) rotate(45deg);
+  }
 }
 
 /* 排名徽章 */
@@ -54,9 +145,25 @@
   margin-right: 20rpx;
 }
 
+/* 皇冠图标 - 增加旋转闪烁动画 */
 .crown {
-  font-size: 60rpx;
+  font-size: 70rpx;
   line-height: 1;
+  display: inline-block;
+  /* 金色光晕 */
+  filter: drop-shadow(0 0 10rpx rgba(255, 193, 7, 0.8));
+  /* 轻微旋转摇摆动画 */
+  animation: crownShake 2s ease-in-out infinite;
+}
+
+/* 皇冠摇摆动画 */
+@keyframes crownShake {
+  0%, 100% {
+    transform: rotate(-5deg) scale(1);
+  }
+  50% {
+    transform: rotate(5deg) scale(1.1);
+  }
 }
 
 .rank-number {
@@ -100,12 +207,72 @@
   font-weight: bold;
 }
 
+/* 正分 - 金色渐变文字 */
 .player-score.positive {
-  color: #4caf50;
+  background: linear-gradient(135deg, #FFD54F 0%, #FFC107 50%, #FFB300 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  /* 金色光晕 */
+  filter: drop-shadow(0 2rpx 8rpx rgba(255, 193, 7, 0.4));
 }
 
+/* 赢家分数额外增强 */
+.ranking-item.winner .player-score.positive {
+  font-size: 56rpx;
+  /* 更强的光晕 */
+  filter: drop-shadow(0 4rpx 12rpx rgba(255, 193, 7, 0.6));
+  /* 轻微缩放动画 */
+  animation: scoreScale 2s ease-in-out infinite;
+}
+
+/* 分数缩放动画 */
+@keyframes scoreScale {
+  0%, 100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.05);
+  }
+}
+
+/* 负分 - 灰色 */
 .player-score.negative {
-  color: #f44336;
+  color: #999999;
+}
+
+/* 玩家详细统计数据 */
+.player-stats {
+  display: flex;
+  align-items: center;
+  justify-content: space-around;
+  margin-top: 15rpx;
+  padding-top: 15rpx;
+  border-top: 1rpx solid #f0f0f0;
+}
+
+.stat-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.stat-label {
+  font-size: 22rpx;
+  color: #999999;
+  margin-bottom: 5rpx;
+}
+
+.stat-value {
+  font-size: 28rpx;
+  color: #333333;
+  font-weight: bold;
+}
+
+.stat-divider {
+  width: 1rpx;
+  height: 40rpx;
+  background-color: #f0f0f0;
 }
 
 /* ========== 操作按钮 ========== */
@@ -117,21 +284,37 @@
 
 .actions button {
   width: 100%;
-  height: 100rpx;
+  height: 120rpx;
   font-size: 36rpx;
   font-weight: bold;
   border-radius: 30rpx;
   border: none;
 }
 
+/* 主按钮 - 金色渐变 */
 .btn-primary {
-  background-color: #FFC107;
+  background: linear-gradient(135deg, #FFD54F 0%, #FFC107 50%, #FFB300 100%);
   color: #5D4037;
+  box-shadow: 0 6rpx 20rpx rgba(255, 193, 7, 0.4);
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
+.btn-primary:active {
+  transform: translateY(2rpx) scale(0.98);
+  box-shadow: 0 2rpx 10rpx rgba(255, 193, 7, 0.3);
+}
+
+/* 次按钮 - 灰色渐变 */
 .btn-secondary {
-  background-color: #f0f0f0;
+  background: linear-gradient(135deg, #f5f5f5 0%, #e8e8e8 100%);
   color: #666666;
+  box-shadow: 0 4rpx 12rpx rgba(0, 0, 0, 0.08);
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.btn-secondary:active {
+  transform: translateY(2rpx) scale(0.98);
+  box-shadow: 0 2rpx 6rpx rgba(0, 0, 0, 0.1);
 }
 
 .btn-hover {
